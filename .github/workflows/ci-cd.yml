@@ -79,14 +79,16 @@ jobs:
             echo "Skipping FTPS deploy: FTP_SERVER secret is not configured yet."
           fi
 
-      - name: Deploy via FTPS
+      - name: Deploy via FTP/FTPS
         if: steps.check_secrets.outputs.enabled == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR || '/public_html/' }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
+          port: ${{ secrets.FTP_PORT || '21' }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
           exclude: |
             **/.git*
             **/.git*/**
