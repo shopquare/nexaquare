@@ -73,7 +73,9 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
           if [ -n "$FTP_SERVER" ]; then
+            CLEAN_SERVER=$(printf '%s' "$FTP_SERVER" | sed -E 's#^ftps?://##; s#/.*$##; s#:[0-9]+$##' | xargs)
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "server=$CLEAN_SERVER" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "Skipping FTPS deploy: FTP_SERVER secret is not configured yet."
@@ -83,7 +85,7 @@ jobs:
         if: steps.check_secrets.outputs.enabled == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ steps.check_secrets.outputs.server }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
