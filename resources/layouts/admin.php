@@ -7,6 +7,7 @@ $isLoginView = str_contains($currentPath ?? '', '/admin/login');
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle ?? 'Admin - NexaQuare') ?></title>
+  <meta name="robots" content="noindex, nofollow">
   <meta name="csrf-token" content="<?= e($csrfToken ?? '') ?>">
   <link rel="icon" href="<?= e(url($settings['site_favicon'] ?? 'assets/images/cropped-nexa_quare_icon.webp')) ?>" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">

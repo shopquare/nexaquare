@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 use App\Controllers\CabinetController;
 use App\Controllers\PageController;
+use App\Controllers\SeoController;
 use Core\Router;
 use Modules\Admin\Controllers\AdminController;
 
 return static function (Router $router): void {
+    // Technical SEO & AI SEO (GEO/AEO) endpoints
+    $router->get('/robots.txt', [SeoController::class, 'robots']);
+    $router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
+    $router->get('/llms.txt', [SeoController::class, 'llmsTxt']);
+    $router->get('/llms-full.txt', [SeoController::class, 'llmsFullTxt']);
+
     // Public Website Routes (clean URLs + backward-compatible .html aliases)
     $router->get('/', [PageController::class, 'home']);
     $router->get('/index.html', [PageController::class, 'home']);

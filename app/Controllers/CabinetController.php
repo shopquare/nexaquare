@@ -18,6 +18,8 @@ final class CabinetController extends Controller
         $this->view('pages/cabinet-dashboard', [
             'pageTitle' => 'Client Dashboard - NexaQuare',
             'metaDescription' => 'Your NexaQuare Customer Cabinet',
+            'robots' => 'noindex, nofollow',
+            'canonicalPath' => '/cabinet/dashboard',
             'quotes' => $quotes,
         ]);
     }

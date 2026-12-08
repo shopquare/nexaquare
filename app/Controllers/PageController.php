@@ -14,6 +14,8 @@ use App\Models\ServiceModel;
 use App\Models\TeamMemberModel;
 use App\Models\TestimonialModel;
 use App\Models\TimelineModel;
+use App\Services\SeoService;
+use App\Services\SiteService;
 use Core\Auth;
 use Core\Controller;
 
@@ -30,6 +32,7 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/',
             'featuredServices' => $featuredServices,
             'timeline' => $timeline,
             'leadership' => $leadership,
@@ -43,10 +46,22 @@ final class PageController extends Controller
         $product = (new ProductModel())->bySlug('eduquare');
         $plans = (new PricingPlanModel())->byType('product');
 
+        $schemas = [
+            SeoService::breadcrumbSchema([
+                ['name' => 'Home', 'path' => '/'],
+                ['name' => 'Products', 'path' => '/products'],
+            ]),
+        ];
+        if ($product) {
+            $schemas[] = SeoService::productSchema($product, $plans);
+        }
+
         $this->view('pages/products', [
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Our Digital Products - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/products',
+            'schemas' => $schemas,
             'product' => $product,
             'plans' => $plans,
         ]);
@@ -65,10 +80,23 @@ final class PageController extends Controller
         $plans = (new PricingPlanModel())->byType('service');
         $testimonials = (new TestimonialModel())->active();
 
+        $schemas = [
+            SeoService::breadcrumbSchema([
+                ['name' => 'Home', 'path' => '/'],
+                ['name' => 'Services', 'path' => '/services'],
+            ]),
+        ];
+        $servicesSchema = SeoService::servicesSchema($services);
+        if ($servicesSchema !== null) {
+            $schemas[] = $servicesSchema;
+        }
+
         $this->view('pages/services', [
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Services - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/services',
+            'schemas' => $schemas,
             'services' => $services,
             'searchQuery' => $q,
             'plans' => $plans,
@@ -83,6 +111,13 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Why Us - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/why-us',
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Why Us', 'path' => '/why-us'],
+                ]),
+            ],
         ]);
     }
 
@@ -94,6 +129,13 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Our Customers - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/customers',
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Our Customers', 'path' => '/customers'],
+                ]),
+            ],
             'customers' => $customers,
         ]);
     }
@@ -103,10 +145,24 @@ final class PageController extends Controller
         $page = (new PageModel())->bySlug('about-us');
         $team = (new TeamMemberModel())->active();
         $faqs = (new FaqModel())->active();
+
+        $schemas = [
+            SeoService::breadcrumbSchema([
+                ['name' => 'Home', 'path' => '/'],
+                ['name' => 'About Us', 'path' => '/about-us'],
+            ]),
+        ];
+        $faqSchema = SeoService::faqSchema($faqs);
+        if ($faqSchema !== null) {
+            $schemas[] = $faqSchema;
+        }
+
         $this->view('pages/about-us', [
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'About Us - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/about-us',
+            'schemas' => $schemas,
             'team' => $team,
             'faqs' => $faqs,
         ]);
@@ -119,6 +175,13 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Careers - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/careers',
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Careers', 'path' => '/careers'],
+                ]),
+            ],
         ]);
     }
 
@@ -134,6 +197,13 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Blogs - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/blogs',
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Blogs', 'path' => '/blogs'],
+                ]),
+            ],
             'posts' => $posts,
             'categories' => $categories,
             'activeCategory' => $category,
@@ -147,9 +217,26 @@ final class PageController extends Controller
             \Core\Response::abort(404, 'Blog post not found.');
             return;
         }
+        $site = SiteService::sharedData();
+        $settings = $site['settings'] ?? [];
+
         $this->view('pages/blog-detail', [
             'pageTitle' => $post['title'] . ' - NexaQuare',
             'metaDescription' => $post['excerpt'],
+            'canonicalPath' => '/blogs/' . $post['slug'],
+            'ogType' => 'article',
+            'ogImage' => !empty($post['featured_image']) ? (string) $post['featured_image'] : null,
+            'publishedAt' => !empty($post['published_at']) ? date('c', strtotime((string) $post['published_at'])) : null,
+            'modifiedAt' => !empty($post['updated_at']) ? date('c', strtotime((string) $post['updated_at'])) : null,
+            'section' => $post['category'] ?? null,
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Blogs', 'path' => '/blogs'],
+                    ['name' => (string) $post['title'], 'path' => '/blogs/' . $post['slug']],
+                ]),
+                SeoService::blogPostingSchema($post, $settings),
+            ],
             'post' => $post,
         ]);
     }
@@ -161,6 +248,13 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Contact Us - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/contact-us',
+            'schemas' => [
+                SeoService::breadcrumbSchema([
+                    ['name' => 'Home', 'path' => '/'],
+                    ['name' => 'Contact Us', 'path' => '/contact-us'],
+                ]),
+            ],
         ]);
     }
 
@@ -175,6 +269,8 @@ final class PageController extends Controller
             'page' => $page,
             'pageTitle' => $page['title'] ?? 'Customer Cabinet - NexaQuare',
             'metaDescription' => $page['meta_description'] ?? '',
+            'canonicalPath' => '/customer-cabinet',
+            'robots' => 'noindex, nofollow',
         ]);
     }
 }
