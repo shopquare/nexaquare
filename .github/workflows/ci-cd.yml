@@ -1,0 +1,97 @@
+name: NexaQuare CI/CD
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  ci:
+    name: Lint, Migrate & Smoke Test
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: nexaquare_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_mysql, mbstring, json, curl, fileinfo
+
+      - name: PHP Syntax Lint
+        run: |
+          find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
+
+      - name: Prepare CI Environment
+        run: |
+          cp .env.example .env
+          sed -i 's/DB_HOST="127.0.0.1"/DB_HOST="127.0.0.1"/' .env
+          sed -i 's/DB_PASS=""/DB_PASS="root"/' .env
+          mkdir -p storage/logs storage/cache storage/temp public/uploads
+
+      - name: Run Database Migrations & Seeds
+        run: php database/migrate.php --seed
+
+      - name: Start Built-in Server & Run Smoke Tests
+        run: |
+          php -S 127.0.0.1:8080 tests/router.php > /tmp/php-server.log 2>&1 &
+          SERVER_PID=$!
+          sleep 2
+          php tests/smoke.php http://127.0.0.1:8080
+          kill $SERVER_PID || true
+
+  deploy:
+    name: Deploy to Shared Hosting (FTPS)
+    needs: ci
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check deployment secrets
+        id: check_secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        run: |
+          if [ -n "$FTP_SERVER" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping FTPS deploy: FTP_SERVER secret is not configured yet."
+          fi
+
+      - name: Deploy via FTPS
+        if: steps.check_secrets.outputs.enabled == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.env
+            **/tests/**
+            **/docs/**
+            **/storage/logs/*.log
+            **/storage/cache/*.json
