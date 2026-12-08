@@ -218,6 +218,35 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Founder's Note Carousel
+  const slides = document.querySelectorAll(".founder-slide");
+  const dots = document.querySelectorAll(".carousel-dot");
+  if (slides.length) {
+    let idx = 0;
+    const showSlide = (n) => {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    };
+    document.querySelector(".carousel-arrow.prev")?.addEventListener("click", () => showSlide(idx - 1));
+    document.querySelector(".carousel-arrow.next")?.addEventListener("click", () => showSlide(idx + 1));
+    dots.forEach((d, i) => d.addEventListener("click", () => showSlide(i)));
+  }
+
+  // Hero Service Search
+  const heroSearch = document.getElementById("heroSearchForm");
+  if (heroSearch) {
+    heroSearch.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = (heroSearch.querySelector("input")?.value || "").trim().toLowerCase();
+      if (q.includes("edu") || q.includes("school") || q.includes("erp")) {
+        window.location.href = "our-digital-products.html";
+      } else {
+        window.location.href = "services.html";
+      }
+    });
+  }
+
   // Brochure Download Action
   const brochureBtn = document.getElementById("downloadBrochureBtn");
   if (brochureBtn) {
