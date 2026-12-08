@@ -22,6 +22,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const open = drawer.classList.toggle("open");
       toggleBtn.setAttribute("aria-expanded", String(open));
     });
+    drawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        drawer.classList.remove("open");
+        toggleBtn.setAttribute("aria-expanded", "false");
+      });
+    });
   }
 
   // Request Quote Modal (#hrq)
