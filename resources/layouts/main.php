@@ -38,6 +38,12 @@ if (!str_contains($seo['robots'], 'noindex')) {
   <title><?= e($seo['title']) ?></title>
   <meta name="description" content="<?= e($seo['description']) ?>">
   <meta name="robots" content="<?= e($seo['robots']) ?>">
+  <?php if (!empty($settings['seo_google_verification'])): ?>
+    <meta name="google-site-verification" content="<?= e($settings['seo_google_verification']) ?>">
+  <?php endif; ?>
+  <?php if (!empty($settings['seo_bing_verification'])): ?>
+    <meta name="msvalidate.01" content="<?= e($settings['seo_bing_verification']) ?>">
+  <?php endif; ?>
   <link rel="canonical" href="<?= e($seo['canonical']) ?>">
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="<?= e(SeoService::absoluteUrl('/llms.txt')) ?>">
 

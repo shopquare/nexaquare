@@ -8,10 +8,12 @@ use App\Models\BlogPostModel;
 use App\Models\ContactMessageModel;
 use App\Models\ModuleModel;
 use App\Models\NewsletterModel;
+use App\Models\PageModel;
 use App\Models\QuoteModel;
 use App\Models\ServiceModel;
 use App\Models\SettingModel;
 use App\Models\UserModel;
+use App\Services\SeoService;
 use App\Services\SiteService;
 use App\Validators\Validator;
 use Core\Auth;
@@ -248,5 +250,101 @@ final class AdminController extends Controller
             'roles' => $roles,
             'flash' => Session::flash('success'),
         ], 'admin');
+    }
+
+    public function seo(): void
+    {
+        $pages = (new PageModel())->findAll('1=1', [], 'id ASC');
+        $blogsCount = (new BlogPostModel())->count("status = 'published'");
+        $site = SiteService::sharedData();
+
+        $this->view('admin/seo', [
+            'pageTitle' => 'SEO & AI SEO - NexaQuare',
+            'pages' => $pages,
+            'blogsCount' => $blogsCount,
+            'seoSettings' => $site['settings'] ?? [],
+            'baseOrigin' => SeoService::baseOrigin(),
+            'flash' => Session::flash('success'),
+            'error' => Session::flash('error'),
+        ], 'admin');
+    }
+
+    public function saveSeoGlobal(): void
+    {
+        $input = $this->request->input('seo', []);
+        if (!is_array($input)) {
+            $this->redirect('/admin/seo');
+            return;
+        }
+
+        $allowed = [
+            'seo_site_url' => 'text',
+            'seo_default_og_image' => 'text',
+            'seo_default_robots' => 'text',
+            'seo_ai_crawlers_enabled' => 'text',
+            'seo_llms_summary' => 'textarea',
+            'seo_organization_knows_about' => 'textarea',
+            'seo_google_verification' => 'text',
+            'seo_bing_verification' => 'text',
+        ];
+
+        $model = new SettingModel();
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            foreach ($allowed as $key => $type) {
+                if (array_key_exists($key, $input)) {
+                    $val = trim((string) $input[$key]);
+                    if ($key === 'seo_site_url') {
+                        $val = rtrim($val, '/');
+                    }
+                    $model->upsert($key, $val, 'seo', $type);
+                }
+            }
+            $pdo->commit();
+            SiteService::clearCache();
+            Session::flash('success', 'Global SEO & AI SEO settings saved.');
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            Session::flash('error', 'Could not save SEO settings.');
+        }
+
+        $this->redirect('/admin/seo');
+    }
+
+    public function saveSeoPages(): void
+    {
+        $pagesInput = $this->request->input('pages', []);
+        if (!is_array($pagesInput)) {
+            $this->redirect('/admin/seo');
+            return;
+        }
+
+        $pageModel = new PageModel();
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            foreach ($pagesInput as $id => $fields) {
+                if (!is_array($fields)) {
+                    continue;
+                }
+                $title = trim((string) ($fields['title'] ?? ''));
+                $metaDesc = trim((string) ($fields['meta_description'] ?? ''));
+                if ($title !== '') {
+                    $pageModel->update((int) $id, [
+                        'title' => mb_substr($title, 0, 200),
+                        'meta_description' => mb_substr($metaDesc, 0, 320),
+                    ]);
+                }
+            }
+            $pdo->commit();
+            SiteService::clearCache();
+            Session::flash('success', 'Page SEO titles and meta descriptions updated.');
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            Session::flash('error', 'Could not update page SEO metadata.');
+        }
+
+        $this->redirect('/admin/seo');
     }
 }

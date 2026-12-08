@@ -8,6 +8,16 @@ final class SeoService
 {
     public static function baseOrigin(): string
     {
+        try {
+            $site = SiteService::sharedData();
+            $override = rtrim(trim((string) ($site['settings']['seo_site_url'] ?? '')), '/');
+            if ($override !== '') {
+                return $override;
+            }
+        } catch (\Throwable $e) {
+            // Ignore DB/cache errors when resolving fallback origin
+        }
+
         $appConfig = require CONFIG_PATH . '/app.php';
         $configured = rtrim((string) ($appConfig['url'] ?? ''), '/');
         if ($configured !== '') {
@@ -49,10 +59,21 @@ final class SeoService
         $canonicalPath = (string) ($data['canonicalPath'] ?? ($data['currentPath'] ?? '/'));
         $canonicalUrl = self::absoluteUrl($canonicalPath);
 
-        $robots = (string) ($data['robots'] ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+        $defaultRobots = trim((string) ($settings['seo_default_robots'] ?? ''));
+        if ($defaultRobots === '') {
+            $defaultRobots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+        }
+        $robots = (string) ($data['robots'] ?? $defaultRobots);
         $ogType = (string) ($data['ogType'] ?? 'website');
 
-        $rawImage = (string) ($data['ogImage'] ?? ($settings['site_logo'] ?? 'assets/images/cropped-Nexa_Quare_Logo-1-255x59.webp'));
+        $defaultOgImage = trim((string) ($settings['seo_default_og_image'] ?? ''));
+        if ($defaultOgImage === '') {
+            $defaultOgImage = (string) ($settings['site_logo'] ?? 'assets/images/cropped-Nexa_Quare_Logo-1-255x59.webp');
+        }
+        $rawImage = trim((string) ($data['ogImage'] ?? ''));
+        if ($rawImage === '') {
+            $rawImage = $defaultOgImage;
+        }
         $ogImage = self::absoluteUrl($rawImage);
 
         return [
@@ -77,6 +98,17 @@ final class SeoService
         $logo = self::absoluteUrl((string) ($settings['site_logo'] ?? 'assets/images/cropped-Nexa_Quare_Logo-1-255x59.webp'));
         $origin = self::absoluteUrl('/');
 
+        $knowsAboutRaw = trim((string) ($settings['seo_organization_knows_about'] ?? ''));
+        $knowsAbout = $knowsAboutRaw !== ''
+            ? array_values(array_filter(array_map('trim', explode(',', $knowsAboutRaw))))
+            : [
+                'White-Label Web Development',
+                'Custom Software Engineering',
+                'EduQuare School Management System',
+                'IT Consulting and Infrastructure',
+                'Data Analytics and Digital Solutions',
+            ];
+
         $schema = [
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
@@ -86,13 +118,7 @@ final class SeoService
             'logo' => $logo,
             'slogan' => (string) ($settings['site_tagline'] ?? 'Silent Partner. Smart Solutions.'),
             'description' => (string) ($settings['hero_subtitle'] ?? 'Reliable, scalable white-label IT solutions, digital engineering, and EduQuare school management software.'),
-            'knowsAbout' => [
-                'White-Label Web Development',
-                'Custom Software Engineering',
-                'EduQuare School Management System',
-                'IT Consulting and Infrastructure',
-                'Data Analytics and Digital Solutions',
-            ],
+            'knowsAbout' => $knowsAbout,
         ];
 
         $email = trim((string) ($settings['contact_email'] ?? ''));

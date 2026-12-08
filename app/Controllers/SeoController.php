@@ -23,6 +23,14 @@ final class SeoController extends Controller
         $sitemapUrl = SeoService::absoluteUrl('/sitemap.xml');
         $llmsUrl = SeoService::absoluteUrl('/llms.txt');
 
+        $aiEnabled = true;
+        try {
+            $site = SiteService::sharedData();
+            $aiEnabled = ($site['settings']['seo_ai_crawlers_enabled'] ?? '1') !== '0';
+        } catch (\Throwable $e) {
+            $aiEnabled = true;
+        }
+
         $disallowed = [
             '/admin',
             '/admin/',
@@ -33,10 +41,8 @@ final class SeoController extends Controller
             '/storage/',
         ];
 
-        $bots = [
-            '*',
-            'Googlebot',
-            'Bingbot',
+        $searchBots = ['*', 'Googlebot', 'Bingbot'];
+        $aiBots = [
             'OAI-SearchBot',
             'ChatGPT-User',
             'PerplexityBot',
@@ -48,11 +54,24 @@ final class SeoController extends Controller
         ];
 
         $lines = [];
-        foreach ($bots as $bot) {
+        foreach ($searchBots as $bot) {
             $lines[] = 'User-agent: ' . $bot;
             $lines[] = 'Allow: /';
             foreach ($disallowed as $path) {
                 $lines[] = 'Disallow: ' . $path;
+            }
+            $lines[] = '';
+        }
+
+        foreach ($aiBots as $bot) {
+            $lines[] = 'User-agent: ' . $bot;
+            if ($aiEnabled) {
+                $lines[] = 'Allow: /';
+                foreach ($disallowed as $path) {
+                    $lines[] = 'Disallow: ' . $path;
+                }
+            } else {
+                $lines[] = 'Disallow: /';
             }
             $lines[] = '';
         }
@@ -126,7 +145,10 @@ final class SeoController extends Controller
         $settings = $site['settings'] ?? [];
         $siteName = (string) ($settings['site_name'] ?? 'NexaQuare');
         $tagline = (string) ($settings['site_tagline'] ?? 'Silent Partner. Smart Solutions.');
-        $summary = (string) ($settings['hero_subtitle'] ?? 'Reliable, scalable white-label IT solutions, custom software engineering, and EduQuare school ERP.');
+        $summary = trim((string) ($settings['seo_llms_summary'] ?? ''));
+        if ($summary === '') {
+            $summary = (string) ($settings['hero_subtitle'] ?? 'Reliable, scalable white-label IT solutions, custom software engineering, and EduQuare school ERP.');
+        }
 
         $services = (new ServiceModel())->active();
         $posts = (new BlogPostModel())->published();

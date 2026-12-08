@@ -6,9 +6,13 @@ use Core\Model;
 final class SettingModel extends Model
 {
     protected string $table = 'settings';
-    public function upsert(string $key, string $value): void
+    public function upsert(string $key, string $value, string $group = 'general', string $type = 'text'): void
     {
-        $stmt = $this->db()->prepare('UPDATE settings SET setting_value = ? WHERE setting_key = ?');
-        $stmt->execute([$value, $key]);
+        $stmt = $this->db()->prepare(
+            'INSERT INTO settings (setting_key, setting_value, setting_group, setting_type)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+        );
+        $stmt->execute([$key, $value, $group, $type]);
     }
 }

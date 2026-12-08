@@ -29,6 +29,7 @@ $isLoginView = str_contains($currentPath ?? '', '/admin/login');
           <a href="<?= e(url('/admin/services')) ?>" class="<?= str_starts_with($currentPath, '/admin/services') ? 'active' : '' ?>">Services</a>
           <a href="<?= e(url('/admin/blogs')) ?>" class="<?= str_starts_with($currentPath, '/admin/blogs') ? 'active' : '' ?>">Blogs</a>
           <a href="<?= e(url('/admin/leads')) ?>" class="<?= str_starts_with($currentPath, '/admin/leads') ? 'active' : '' ?>">Leads &amp; Quotes</a>
+          <a href="<?= e(url('/admin/seo')) ?>" class="<?= str_starts_with($currentPath, '/admin/seo') ? 'active' : '' ?>">SEO &amp; AI SEO</a>
           <a href="<?= e(url('/admin/settings')) ?>" class="<?= str_starts_with($currentPath, '/admin/settings') ? 'active' : '' ?>">Settings &amp; Modules</a>
           <a href="<?= e(url('/admin/users')) ?>" class="<?= str_starts_with($currentPath, '/admin/users') ? 'active' : '' ?>">Users &amp; Roles</a>
           <a href="<?= e(url('/')) ?>" style="margin-top:auto; border-top:1px solid rgba(255,255,255,0.14); padding-top:14px;">← View Live Site</a>

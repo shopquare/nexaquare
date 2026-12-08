@@ -74,5 +74,9 @@ return static function (Router $router): void {
     $router->post('/admin/settings', [AdminController::class, 'saveSettings'], ['admin', 'permission:settings.manage', 'csrf']);
     $router->post('/admin/modules/{id}/toggle', [AdminController::class, 'toggleModule'], ['admin', 'permission:modules.manage', 'csrf']);
 
+    $router->get('/admin/seo', [AdminController::class, 'seo'], ['admin', 'permission:pages.manage']);
+    $router->post('/admin/seo/global', [AdminController::class, 'saveSeoGlobal'], ['admin', 'permission:pages.manage', 'csrf']);
+    $router->post('/admin/seo/pages', [AdminController::class, 'saveSeoPages'], ['admin', 'permission:pages.manage', 'csrf']);
+
     $router->get('/admin/users', [AdminController::class, 'users'], ['admin', 'permission:users.manage']);
 };
