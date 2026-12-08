@@ -234,14 +234,17 @@ img {
   margin: 0;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
-  transition: all 0.18s ease;
+  pointer-events: none;
+  z-index: 120;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .nav-item:hover > .dropdown-menu,
 .nav-item:focus-within > .dropdown-menu {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateY(0);
 }
 
@@ -1478,6 +1481,49 @@ table.admin-table th {
   .btn-sm {
     min-height: 38px;
   }
+  /* Responsive stacked Admin tables on mobile */
+  .admin-table-wrap {
+    overflow-x: visible;
+  }
+  table.admin-table,
+  table.admin-table thead,
+  table.admin-table tbody,
+  table.admin-table th,
+  table.admin-table td,
+  table.admin-table tr {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  table.admin-table thead {
+    display: none;
+  }
+  table.admin-table tr {
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border);
+  }
+  table.admin-table tr:last-child {
+    border-bottom: 0;
+  }
+  table.admin-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--bg-soft);
+    text-align: right;
+  }
+  table.admin-table td:last-child {
+    border-bottom: 0;
+  }
+  table.admin-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--navy);
+    text-align: left;
+    flex-shrink: 0;
+  }
   .grid-3,
   .grid-4,
   .stats-grid,
@@ -1504,6 +1550,9 @@ table.admin-table th {
 }
 
 @media (max-width: 480px) {
+  .admin-role-badge {
+    display: none;
+  }
   .brand img {
     height: 36px;
   }

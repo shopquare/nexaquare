@@ -17,4 +17,11 @@ final class BlogPostModel extends Model
     {
         return $this->db()->query("SELECT DISTINCT category FROM blog_posts WHERE status = 'published' ORDER BY category ASC")->fetchAll(\PDO::FETCH_COLUMN);
     }
+    public function bySlug(string $slug): ?array
+    {
+        $stmt = $this->db()->prepare("SELECT * FROM blog_posts WHERE slug = ? AND status = 'published' LIMIT 1");
+        $stmt->execute([$slug]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
 }

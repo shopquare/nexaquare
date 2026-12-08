@@ -4,20 +4,20 @@
 
 <h3>Quote Requests (<?= (int) $quotes['total'] ?>)</h3>
 <div class="admin-table-wrap" style="margin-bottom:28px;">
-  <table class="admin-table" style="min-width:640px;">
+  <table class="admin-table">
     <thead><tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Date</th></tr></thead>
     <tbody>
       <?php if (empty($quotes['items'])): ?>
         <tr><td colspan="5">No quote requests yet.</td></tr>
       <?php else: foreach ($quotes['items'] as $q): ?>
         <tr>
-          <td><strong><?= e($q['name']) ?></strong><br><small><?= e($q['email']) ?></small></td>
-          <td><?= e($q['service']) ?></td>
-          <td><?= e($q['details']) ?></td>
-          <td>
-            <form action="<?= e(url('/admin/quotes/' . $q['id'] . '/status')) ?>" method="post" style="display:flex; gap:6px;">
+          <td data-label="Client"><div><strong><?= e($q['name']) ?></strong><br><small><?= e($q['email']) ?></small></div></td>
+          <td data-label="Service"><?= e($q['service']) ?></td>
+          <td data-label="Details"><?= e($q['details']) ?></td>
+          <td data-label="Status">
+            <form action="<?= e(url('/admin/quotes/' . $q['id'] . '/status')) ?>" method="post" style="display:flex; gap:6px; align-items:center;">
               <?= csrf_field() ?>
-              <select name="status" class="form-control" style="padding:4px 8px; font-size:13px;">
+              <select name="status" aria-label="Quote status" class="form-control" style="padding:4px 8px; font-size:13px; width:auto;">
                 <?php foreach (['new', 'reviewing', 'quoted', 'closed'] as $st): ?>
                   <option value="<?= $st ?>" <?= $q['status'] === $st ? 'selected' : '' ?>><?= ucfirst($st) ?></option>
                 <?php endforeach; ?>
@@ -25,7 +25,7 @@
               <button class="btn btn-outline btn-sm" type="submit">Save</button>
             </form>
           </td>
-          <td><small><?= e($q['created_at']) ?></small></td>
+          <td data-label="Date"><small><?= e($q['created_at']) ?></small></td>
         </tr>
       <?php endforeach; endif; ?>
     </tbody>
@@ -41,10 +41,10 @@
         <tr><td colspan="4">No contact messages yet.</td></tr>
       <?php else: foreach ($contacts['items'] as $c): ?>
         <tr>
-          <td><strong><?= e($c['name']) ?></strong><br><small><?= e($c['email']) ?></small></td>
-          <td><?= e($c['subject']) ?></td>
-          <td><?= e($c['message']) ?></td>
-          <td><small><?= e($c['created_at']) ?></small></td>
+          <td data-label="Sender"><div><strong><?= e($c['name']) ?></strong><br><small><?= e($c['email']) ?></small></div></td>
+          <td data-label="Subject"><?= e($c['subject']) ?></td>
+          <td data-label="Message"><?= e($c['message']) ?></td>
+          <td data-label="Date"><small><?= e($c['created_at']) ?></small></td>
         </tr>
       <?php endforeach; endif; ?>
     </tbody>
@@ -60,9 +60,9 @@
         <tr><td colspan="3">No subscribers yet.</td></tr>
       <?php else: foreach ($subscribers as $sub): ?>
         <tr>
-          <td><?= e($sub['email']) ?></td>
-          <td><span class="badge"><?= e($sub['status']) ?></span></td>
-          <td><small><?= e($sub['created_at']) ?></small></td>
+          <td data-label="Email"><?= e($sub['email']) ?></td>
+          <td data-label="Status"><span class="badge"><?= e($sub['status']) ?></span></td>
+          <td data-label="Subscribed"><small><?= e($sub['created_at']) ?></small></td>
         </tr>
       <?php endforeach; endif; ?>
     </tbody>

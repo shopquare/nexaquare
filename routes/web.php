@@ -34,6 +34,7 @@ return static function (Router $router): void {
 
     $router->get('/blogs', [PageController::class, 'blogs']);
     $router->get('/blogs.html', [PageController::class, 'blogs']);
+    $router->get('/blogs/{slug}', [PageController::class, 'blogDetail']);
 
     $router->get('/contact-us', [PageController::class, 'contactUs']);
     $router->get('/contact-us.html', [PageController::class, 'contactUs']);

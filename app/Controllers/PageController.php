@@ -140,6 +140,20 @@ final class PageController extends Controller
         ]);
     }
 
+    public function blogDetail(string $slug): void
+    {
+        $post = (new BlogPostModel())->bySlug($slug);
+        if (!$post) {
+            \Core\Response::abort(404, 'Blog post not found.');
+            return;
+        }
+        $this->view('pages/blog-detail', [
+            'pageTitle' => $post['title'] . ' - NexaQuare',
+            'metaDescription' => $post['excerpt'],
+            'post' => $post,
+        ]);
+    }
+
     public function contactUs(): void
     {
         $page = (new PageModel())->bySlug('contact-us');

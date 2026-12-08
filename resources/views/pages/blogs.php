@@ -22,7 +22,7 @@
             <span class="eyebrow"><?= e($post['category']) ?></span>
             <h3><?= e($post['title']) ?></h3>
             <p><?= e($post['excerpt']) ?></p>
-            <a href="<?= e(url('/contact-us')) ?>">Read &amp; Discuss →</a>
+            <a href="<?= e(url('/blogs/' . $post['slug'])) ?>">Read &amp; Discuss →</a>
           </article>
         <?php endforeach; ?>
       </div>

@@ -4,7 +4,7 @@
       <h1><?= e($settings['hero_title'] ?? 'Modern IT & Tech Service Solution') ?></h1>
       <p class="hero-lead"><?= e($settings['hero_subtitle'] ?? '') ?></p>
       <form id="heroSearchForm" class="hero-search" role="search" action="<?= e(url('/services')) ?>" method="get">
-        <input type="search" name="q" placeholder="Search for Service: Marketing, Advertisement" aria-label="Search services">
+        <input type="search" name="q" placeholder="Search services..." aria-label="Search services">
         <button type="submit" aria-label="Search">🔍</button>
       </form>
     </div>

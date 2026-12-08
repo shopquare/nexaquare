@@ -38,7 +38,7 @@ $isLoginView = str_contains($currentPath ?? '', '/admin/login');
           <div class="admin-topbar-left">
             <button id="adminMenuBtn" class="admin-menu-btn" type="button" aria-label="Toggle Admin Menu" aria-expanded="false">☰</button>
             <strong style="color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><?= e($authUser['name'] ?? 'Admin') ?></strong>
-            <span class="badge"><?= e($authUser['role_name'] ?? 'Admin') ?></span>
+            <span class="badge admin-role-badge"><?= e($authUser['role_name'] ?? 'Admin') ?></span>
           </div>
           <form action="<?= e(url('/admin/logout')) ?>" method="post" style="margin:0; flex-shrink:0;">
             <?= csrf_field() ?>

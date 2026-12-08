@@ -8,20 +8,20 @@
     <?= csrf_field() ?>
     <div class="grid-2">
       <div class="form-group">
-        <label>Service Title *</label>
-        <input class="form-control" type="text" name="title" required>
+        <label for="svc-title">Service Title *</label>
+        <input id="svc-title" class="form-control" type="text" name="title" required>
       </div>
       <div class="form-group">
-        <label>Category</label>
-        <input class="form-control" type="text" name="category" value="Core">
+        <label for="svc-cat">Category</label>
+        <input id="svc-cat" class="form-control" type="text" name="category" value="Core">
       </div>
     </div>
     <div class="form-group">
-      <label>Summary *</label>
-      <textarea class="form-control" name="summary" rows="2" required></textarea>
+      <label for="svc-summary">Summary *</label>
+      <textarea id="svc-summary" class="form-control" name="summary" rows="2" required></textarea>
     </div>
     <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
-      <label style="font-weight:600;"><input type="checkbox" name="is_featured" value="1"> Show on Home (Featured)</label>
+      <label for="svc-featured" style="font-weight:600;"><input id="svc-featured" type="checkbox" name="is_featured" value="1"> Show on Home (Featured)</label>
       <button class="btn btn-primary btn-sm" type="submit">Add Service</button>
     </div>
   </form>
@@ -33,10 +33,10 @@
     <tbody>
       <?php foreach ($services as $s): ?>
         <tr>
-          <td><strong><?= e($s['title']) ?></strong><br><small style="color:var(--muted);"><?= e($s['summary']) ?></small></td>
-          <td><?= e($s['category']) ?></td>
-          <td><?= $s['is_featured'] ? '<span class="badge">Featured</span>' : '—' ?></td>
-          <td>
+          <td data-label="Service"><div><strong><?= e($s['title']) ?></strong><br><small style="color:var(--muted);"><?= e($s['summary']) ?></small></div></td>
+          <td data-label="Category"><?= e($s['category']) ?></td>
+          <td data-label="Featured"><?= $s['is_featured'] ? '<span class="badge">Featured</span>' : '—' ?></td>
+          <td data-label="Action">
             <form action="<?= e(url('/admin/services/' . $s['id'] . '/delete')) ?>" method="post" onsubmit="return confirm('Delete this service?');">
               <?= csrf_field() ?>
               <button class="btn btn-outline btn-sm" type="submit">Delete</button>

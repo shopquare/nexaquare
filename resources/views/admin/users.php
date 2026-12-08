@@ -8,11 +8,11 @@
     <tbody>
       <?php foreach ($users as $u): ?>
         <tr>
-          <td><strong><?= e($u['name']) ?></strong></td>
-          <td><?= e($u['email']) ?></td>
-          <td><span class="badge"><?= e($u['role_name']) ?></span></td>
-          <td><?= e(ucfirst($u['status'])) ?></td>
-          <td><small><?= e($u['last_login_at'] ?: 'Never') ?></small></td>
+          <td data-label="Name"><strong><?= e($u['name']) ?></strong></td>
+          <td data-label="Email"><?= e($u['email']) ?></td>
+          <td data-label="Role"><span class="badge"><?= e($u['role_name']) ?></span></td>
+          <td data-label="Status"><?= e(ucfirst($u['status'])) ?></td>
+          <td data-label="Last Login"><small><?= e($u['last_login_at'] ?: 'Never') ?></small></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

@@ -8,17 +8,17 @@
     <?= csrf_field() ?>
     <div class="grid-2">
       <div class="form-group">
-        <label>Title *</label>
-        <input class="form-control" type="text" name="title" required>
+        <label for="blog-title">Title *</label>
+        <input id="blog-title" class="form-control" type="text" name="title" required>
       </div>
       <div class="form-group">
-        <label>Category *</label>
-        <input class="form-control" type="text" name="category" value="Engineering" required>
+        <label for="blog-cat">Category *</label>
+        <input id="blog-cat" class="form-control" type="text" name="category" value="Engineering" required>
       </div>
     </div>
     <div class="form-group">
-      <label>Excerpt *</label>
-      <textarea class="form-control" name="excerpt" rows="2" required></textarea>
+      <label for="blog-excerpt">Excerpt *</label>
+      <textarea id="blog-excerpt" class="form-control" name="excerpt" rows="2" required></textarea>
     </div>
     <button class="btn btn-primary btn-sm" type="submit">Publish Post</button>
   </form>
@@ -30,10 +30,10 @@
     <tbody>
       <?php foreach ($posts as $p): ?>
         <tr>
-          <td><strong><?= e($p['title']) ?></strong><br><small style="color:var(--muted);"><?= e($p['excerpt']) ?></small></td>
-          <td><?= e($p['category']) ?></td>
-          <td><span class="badge"><?= e($p['status']) ?></span></td>
-          <td>
+          <td data-label="Title"><div><strong><?= e($p['title']) ?></strong><br><small style="color:var(--muted);"><?= e($p['excerpt']) ?></small></div></td>
+          <td data-label="Category"><?= e($p['category']) ?></td>
+          <td data-label="Status"><span class="badge"><?= e($p['status']) ?></span></td>
+          <td data-label="Action">
             <form action="<?= e(url('/admin/blogs/' . $p['id'] . '/delete')) ?>" method="post" onsubmit="return confirm('Delete this post?');">
               <?= csrf_field() ?>
               <button class="btn btn-outline btn-sm" type="submit">Delete</button>
