@@ -103,6 +103,7 @@ jobs:
             --exclude-glob .env* \
             --exclude-glob tests/ \
             --exclude-glob docs/ \
+            --exclude-glob "log/*.log" \
             --exclude-glob "storage/logs/*.log" \
             --exclude-glob "storage/cache/*.json" \
             . "$FTP_SERVER_DIR"

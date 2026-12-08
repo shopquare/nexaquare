@@ -68,8 +68,16 @@ final class Response
     {
         self::sendSecurityHeaders();
         http_response_code($code);
-        $title = $code === 403 ? '403 Forbidden' : '404 Page Not Found';
-        $msg = $message !== '' ? $message : ($code === 403 ? 'You do not have permission to access this resource.' : 'The requested page could not be found.');
+        $title = match ($code) {
+            403 => '403 Forbidden',
+            500 => '500 Internal Server Error',
+            default => '404 Page Not Found',
+        };
+        $msg = $message !== '' ? $message : match ($code) {
+            403 => 'You do not have permission to access this resource.',
+            500 => 'Something went wrong. Please try again later.',
+            default => 'The requested page could not be found.',
+        };
         $errorView = VIEWS_PATH . '/errors/error.php';
         if (is_file($errorView)) {
             $errorCode = $code;

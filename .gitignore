@@ -5,6 +5,8 @@ Thumbs.db
 .vscode/
 .idea/
 vendor/
+log/*.log
+!log/.gitkeep
 storage/logs/*
 !storage/logs/.gitkeep
 storage/cache/*

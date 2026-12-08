@@ -2,7 +2,7 @@
     RewriteEngine On
 
     # Block direct access to sensitive directories and files
-    RewriteRule ^(app|config|core|database|modules|resources|routes|storage)/ - [F,L]
+    RewriteRule ^(app|config|core|database|log|modules|resources|routes|storage)/ - [F,L]
     RewriteRule ^(\.env|\.gitignore|composer\.json)$ - [F,L]
 
     # Serve existing static assets (CSS, JS, images, lottie) directly

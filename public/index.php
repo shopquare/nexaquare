@@ -19,10 +19,15 @@ $appConfig = require CONFIG_PATH . '/app.php';
 date_default_timezone_set((string) $appConfig['timezone']);
 
 set_exception_handler(static function (Throwable $e) use ($appConfig): void {
-    Logger::error($e->getMessage(), [
+    $context = [
+        'uri' => $_SERVER['REQUEST_URI'] ?? '',
         'file' => $e->getFile(),
         'line' => $e->getLine(),
-    ]);
+    ];
+    if (!empty($appConfig['debug'])) {
+        $context['trace'] = $e->getTraceAsString();
+    }
+    Logger::error($e->getMessage(), $context);
     $req = new Request();
     if ($req->isApi()) {
         Response::json(false, 'An unexpected server error occurred.', [], [], 500);

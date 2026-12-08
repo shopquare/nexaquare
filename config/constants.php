@@ -13,7 +13,7 @@ define('LAYOUTS_PATH', RESOURCES_PATH . '/layouts');
 define('COMPONENTS_PATH', RESOURCES_PATH . '/components');
 define('PUBLIC_PATH', BASE_PATH . '/public');
 define('STORAGE_PATH', BASE_PATH . '/storage');
-define('LOG_PATH', STORAGE_PATH . '/logs');
+define('LOG_PATH', BASE_PATH . '/log');
 define('CACHE_PATH', STORAGE_PATH . '/cache');
 define('UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 

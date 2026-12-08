@@ -23,6 +23,14 @@ final class Logger
         self::log('ERROR', $message, $context);
     }
 
+    public static function debug(string $message, array $context = []): void
+    {
+        $debug = filter_var(env_val('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN);
+        if ($debug) {
+            self::log('DEBUG', $message, $context);
+        }
+    }
+
     public static function info(string $message, array $context = []): void
     {
         self::log('INFO', $message, $context);
