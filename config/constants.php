@@ -38,7 +38,9 @@ if (!function_exists('env_val')) {
             }
             $key = trim(substr($trimmed, 0, $pos));
             $val = trim(substr($trimmed, $pos + 1));
-            $val = trim($val, "\"'");
+            if (preg_match('/^(["\'])(.*)\1$/', $val, $m)) {
+                $val = $m[2];
+            }
             if (!array_key_exists($key, $_ENV)) {
                 $_ENV[$key] = $val;
                 $_SERVER[$key] = $val;

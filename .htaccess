@@ -5,6 +5,9 @@
     RewriteRule ^(app|config|core|database|log|modules|resources|routes|storage)/ - [F,L]
     RewriteRule ^(\.env|\.gitignore|composer\.json)$ - [F,L]
 
+    # Serve favicon.ico using existing icon asset
+    RewriteRule ^favicon\.ico$ assets/images/cropped-nexa_quare_icon.webp [L]
+
     # Serve existing static assets (CSS, JS, images, lottie) directly
     RewriteCond %{REQUEST_URI} ^.*/assets/ [NC]
     RewriteCond %{REQUEST_FILENAME} -f

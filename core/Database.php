@@ -31,7 +31,9 @@ final class Database
             return self::$instance;
         } catch (PDOException $e) {
             Logger::error('Database connection failed', ['error' => $e->getMessage()]);
-            throw new \RuntimeException('Database service is currently unavailable.');
+            $debug = filter_var(env_val('APP_DEBUG', false), FILTER_VALIDATE_BOOLEAN);
+            $msg = $debug ? ('Database connection failed: ' . $e->getMessage()) : 'Database service is currently unavailable.';
+            throw new \RuntimeException($msg);
         }
     }
 }
