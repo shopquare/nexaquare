@@ -41,7 +41,7 @@
       <div class="progress-item"><div class="progress-head"><span>Advanced Solution</span><span>94%</span></div><div class="progress-track"><div class="progress-fill" data-width="94%"></div></div></div>
     </div>
     <div>
-      <img src="<?= e(asset('images/infolog-1024x559.png')) ?>" alt="Analytics and Managed Solutions" loading="lazy" style="border-radius:12px; box-shadow:var(--shadow-md);">
+      <img src="<?= e(asset('images/Image-3.webp')) ?>" alt="Analytics and Managed Solutions" loading="lazy" style="max-height:380px; margin:0 auto;">
     </div>
   </div>
 </section>

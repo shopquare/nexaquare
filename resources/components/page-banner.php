@@ -4,8 +4,13 @@ $bannerSubtitle = $bannerSubtitle ?? ($page['hero_subtitle'] ?? '');
 ?>
 <section class="page-banner">
   <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="<?= e(url('/')) ?>">Home</a>
+      <span aria-hidden="true">/</span>
+      <span><?= e($bannerTitle) ?></span>
+    </nav>
     <?php if (!empty($bannerEyebrow)): ?>
-      <span class="eyebrow"><?= e($bannerEyebrow) ?></span>
+      <div><span class="eyebrow"><?= e($bannerEyebrow) ?></span></div>
     <?php endif; ?>
     <h1><?= e($bannerTitle) ?></h1>
     <?php if ($bannerSubtitle !== ''): ?>

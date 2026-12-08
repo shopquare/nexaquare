@@ -1,9 +1,10 @@
+<div class="admin-breadcrumbs"><a href="<?= e(url('/admin')) ?>">Dashboard</a> <span>/</span> <span>Leads &amp; Quotes</span></div>
 <h1 style="margin-bottom:18px;">Leads, Inquiries &amp; Subscribers</h1>
 <?php require COMPONENTS_PATH . '/alert.php'; ?>
 
 <h3>Quote Requests (<?= (int) $quotes['total'] ?>)</h3>
 <div class="admin-table-wrap" style="margin-bottom:28px;">
-  <table class="admin-table">
+  <table class="admin-table" style="min-width:640px;">
     <thead><tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Date</th></tr></thead>
     <tbody>
       <?php if (empty($quotes['items'])): ?>

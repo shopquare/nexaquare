@@ -201,7 +201,7 @@ function run_seed(PDO $pdo): void
             $insTeam->execute(['Arun Kumar Yadav', 'Software Engineer', 'Transforms ideas into intuitive, high-performing platforms built for real-world impact.', 'assets/images/Arun2.webp', 0, null, 3]);
             $insTeam->execute(['Atul Rai', 'UI/UX & Frontend Engineer', 'Designs digital experiences that feel effortless, elegant, and intelligent.', 'assets/images/Er.Atul-Rai.webp', 0, null, 4]);
             $insTeam->execute(['Fateh Bahadur Singh', 'Delivery & QA Lead', 'Ensures flawless delivery and performance across every NexaQuare solution.', 'assets/images/fb.webp', 0, null, 5]);
-            $insTeam->execute(['Nwazish Ali', 'Product Designer', 'Designs digital experiences that feel effortless, elegant, and intelligent.', 'assets/images/testimonial-2.webp', 0, null, 6]);
+            $insTeam->execute(['Nwazish Ali', 'Product Designer', 'Crafts intuitive user interfaces and cohesive design systems for modern web platforms.', 'assets/images/testimonial-2.webp', 0, null, 6]);
         }
 
         // 11. Testimonials

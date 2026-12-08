@@ -1,3 +1,4 @@
+<div class="admin-breadcrumbs"><a href="<?= e(url('/admin')) ?>">Dashboard</a> <span>/</span> <span>Settings &amp; Modules</span></div>
 <h1 style="margin-bottom:18px;">System Settings &amp; Modules</h1>
 <?php require COMPONENTS_PATH . '/alert.php'; ?>
 
