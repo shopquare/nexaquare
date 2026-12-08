@@ -81,21 +81,30 @@ jobs:
             echo "Skipping FTPS deploy: FTP_SERVER secret is not configured yet."
           fi
 
-      - name: Deploy via FTP/FTPS
+      - name: Deploy via lftp to Hostinger
         if: steps.check_secrets.outputs.enabled == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ steps.check_secrets.outputs.server }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ secrets.FTP_PROTOCOL || 'ftp' }}
-          port: ${{ secrets.FTP_PORT || '21' }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.env
-            **/tests/**
-            **/docs/**
-            **/storage/logs/*.log
-            **/storage/cache/*.json
+        env:
+          FTP_SERVER: ${{ steps.check_secrets.outputs.server }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || './' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          set ftp:ssl-allow yes
+          set ssl:verify-certificate no
+          set ftp:passive-mode yes
+          set net:max-retries 5
+          set net:reconnect-interval-base 3
+          set net:timeout 30
+          mirror --reverse --verbose --parallel=2 --only-newer \
+            --exclude-glob .git* \
+            --exclude-glob .github* \
+            --exclude-glob .env* \
+            --exclude-glob tests/ \
+            --exclude-glob docs/ \
+            --exclude-glob "storage/logs/*.log" \
+            --exclude-glob "storage/cache/*.json" \
+            . "$FTP_SERVER_DIR"
+          bye
+          EOF
