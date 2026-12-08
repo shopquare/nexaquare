@@ -1,5 +1,15 @@
 .DS_Store
 Thumbs.db
 *.log
+.env
 .vscode/
 .idea/
+vendor/
+storage/logs/*
+!storage/logs/.gitkeep
+storage/cache/*
+!storage/cache/.gitkeep
+storage/temp/*
+!storage/temp/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep

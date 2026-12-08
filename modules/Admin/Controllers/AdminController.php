@@ -1,0 +1,252 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Admin\Controllers;
+
+use App\Models\BlogPostModel;
+use App\Models\ContactMessageModel;
+use App\Models\ModuleModel;
+use App\Models\NewsletterModel;
+use App\Models\QuoteModel;
+use App\Models\ServiceModel;
+use App\Models\SettingModel;
+use App\Models\UserModel;
+use App\Services\SiteService;
+use App\Validators\Validator;
+use Core\Auth;
+use Core\Controller;
+use Core\Database;
+use Core\Session;
+
+final class AdminController extends Controller
+{
+    public function loginForm(): void
+    {
+        if (Auth::isAdmin()) {
+            $this->redirect('/admin');
+            return;
+        }
+        $this->view('admin/login', [
+            'pageTitle' => 'Admin Login - NexaQuare',
+            'error' => Session::flash('error'),
+        ], 'admin');
+    }
+
+    public function loginSubmit(): void
+    {
+        $email = (string) $this->request->input('email', '');
+        $password = (string) $this->request->input('password', '');
+        if (!Auth::attempt($email, $password) || !Auth::isAdmin()) {
+            Session::flash('error', 'Invalid administrator credentials.');
+            $this->redirect('/admin/login');
+            return;
+        }
+        $this->redirect('/admin');
+    }
+
+    public function logout(): void
+    {
+        Auth::logout();
+        $this->redirect('/admin/login');
+    }
+
+    public function dashboard(): void
+    {
+        $quotesModel = new QuoteModel();
+        $contactsModel = new ContactMessageModel();
+        $subsModel = new NewsletterModel();
+        $servicesModel = new ServiceModel();
+        $blogsModel = new BlogPostModel();
+        $usersModel = new UserModel();
+
+        $this->view('admin/dashboard', [
+            'pageTitle' => 'Admin Dashboard - NexaQuare',
+            'stats' => [
+                'quotes' => $quotesModel->count(),
+                'new_quotes' => $quotesModel->count("status = 'new'"),
+                'contacts' => $contactsModel->count(),
+                'unread_contacts' => $contactsModel->count("status = 'unread'"),
+                'subscribers' => $subsModel->count("status = 'subscribed'"),
+                'services' => $servicesModel->count('is_active = 1'),
+                'blogs' => $blogsModel->count("status = 'published'"),
+                'users' => $usersModel->count(),
+            ],
+            'recentQuotes' => $quotesModel->findAll('1=1', [], 'created_at DESC LIMIT 5'),
+            'recentContacts' => $contactsModel->findAll('1=1', [], 'created_at DESC LIMIT 5'),
+        ], 'admin');
+    }
+
+    public function services(): void
+    {
+        $items = (new ServiceModel())->findAll('1=1', [], 'sort_order ASC, id DESC');
+        $this->view('admin/services', [
+            'pageTitle' => 'Manage Services - NexaQuare',
+            'services' => $items,
+            'flash' => Session::flash('success'),
+            'error' => Session::flash('error'),
+        ], 'admin');
+    }
+
+    public function storeService(): void
+    {
+        $data = $this->request->all();
+        $errors = Validator::validate($data, [
+            'title' => 'required|min:2|max:140',
+            'summary' => 'required|min:5|max:1000',
+        ]);
+        if ($errors !== []) {
+            Session::flash('error', 'Title and summary are required.');
+            $this->redirect('/admin/services');
+            return;
+        }
+        $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', (string) $data['title']), '-')) . '-' . time();
+        (new ServiceModel())->create([
+            'title' => trim((string) $data['title']),
+            'slug' => $slug,
+            'summary' => trim((string) $data['summary']),
+            'icon' => trim((string) ($data['icon'] ?? 'assets/images/icon-1.webp')),
+            'category' => trim((string) ($data['category'] ?? 'Core')),
+            'is_featured' => isset($data['is_featured']) ? 1 : 0,
+            'sort_order' => (int) ($data['sort_order'] ?? 10),
+            'is_active' => 1,
+        ]);
+        Session::flash('success', 'Service created successfully.');
+        $this->redirect('/admin/services');
+    }
+
+    public function deleteService(string $id): void
+    {
+        (new ServiceModel())->delete((int) $id);
+        Session::flash('success', 'Service deleted.');
+        $this->redirect('/admin/services');
+    }
+
+    public function blogs(): void
+    {
+        $posts = (new BlogPostModel())->findAll('1=1', [], 'created_at DESC');
+        $this->view('admin/blogs', [
+            'pageTitle' => 'Manage Blogs - NexaQuare',
+            'posts' => $posts,
+            'flash' => Session::flash('success'),
+            'error' => Session::flash('error'),
+        ], 'admin');
+    }
+
+    public function storeBlog(): void
+    {
+        $data = $this->request->all();
+        $errors = Validator::validate($data, [
+            'title' => 'required|min:3|max:200',
+            'category' => 'required|max:80',
+            'excerpt' => 'required|min:5|max:500',
+        ]);
+        if ($errors !== []) {
+            Session::flash('error', 'Title, category, and excerpt are required.');
+            $this->redirect('/admin/blogs');
+            return;
+        }
+        $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', (string) $data['title']), '-')) . '-' . time();
+        (new BlogPostModel())->create([
+            'author_id' => Auth::user()['id'] ?? null,
+            'title' => trim((string) $data['title']),
+            'slug' => $slug,
+            'category' => trim((string) $data['category']),
+            'excerpt' => trim((string) $data['excerpt']),
+            'content' => trim((string) ($data['content'] ?? $data['excerpt'])),
+            'status' => 'published',
+        ]);
+        Session::flash('success', 'Blog post published.');
+        $this->redirect('/admin/blogs');
+    }
+
+    public function deleteBlog(string $id): void
+    {
+        (new BlogPostModel())->delete((int) $id);
+        Session::flash('success', 'Blog post deleted.');
+        $this->redirect('/admin/blogs');
+    }
+
+    public function leads(): void
+    {
+        $page = max(1, (int) $this->request->query('page', 1));
+        $quotes = (new QuoteModel())->paginate($page, 15, '1=1', [], 'created_at DESC');
+        $contacts = (new ContactMessageModel())->paginate($page, 15, '1=1', [], 'created_at DESC');
+        $subscribers = (new NewsletterModel())->findAll('1=1', [], 'created_at DESC LIMIT 50');
+
+        $this->view('admin/leads', [
+            'pageTitle' => 'Leads & Inquiries - NexaQuare',
+            'quotes' => $quotes,
+            'contacts' => $contacts,
+            'subscribers' => $subscribers,
+            'flash' => Session::flash('success'),
+        ], 'admin');
+    }
+
+    public function updateQuoteStatus(string $id): void
+    {
+        $status = (string) $this->request->input('status', 'reviewing');
+        if (in_array($status, ['new', 'reviewing', 'quoted', 'closed'], true)) {
+            (new QuoteModel())->update((int) $id, ['status' => $status]);
+            Session::flash('success', 'Quote status updated.');
+        }
+        $this->redirect('/admin/leads');
+    }
+
+    public function settings(): void
+    {
+        $rows = (new SettingModel())->findAll('1=1', [], 'setting_group ASC, id ASC');
+        $modules = (new ModuleModel())->findAll('1=1', [], 'id ASC');
+        $this->view('admin/settings', [
+            'pageTitle' => 'System Settings - NexaQuare',
+            'settingRows' => $rows,
+            'modules' => $modules,
+            'flash' => Session::flash('success'),
+        ], 'admin');
+    }
+
+    public function saveSettings(): void
+    {
+        $model = new SettingModel();
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $input = $this->request->input('settings', []);
+            if (is_array($input)) {
+                foreach ($input as $k => $v) {
+                    $model->upsert((string) $k, trim((string) $v));
+                }
+            }
+            $pdo->commit();
+            SiteService::clearCache();
+            Session::flash('success', 'Settings saved successfully.');
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            Session::flash('error', 'Could not save settings.');
+        }
+        $this->redirect('/admin/settings');
+    }
+
+    public function toggleModule(string $id): void
+    {
+        $m = (new ModuleModel())->find((int) $id);
+        if ($m) {
+            (new ModuleModel())->update((int) $id, ['is_active' => $m['is_active'] ? 0 : 1]);
+            SiteService::clearCache();
+            Session::flash('success', 'Module status updated.');
+        }
+        $this->redirect('/admin/settings');
+    }
+
+    public function users(): void
+    {
+        $users = (new UserModel())->allWithRoles();
+        $roles = Database::connection()->query('SELECT * FROM roles ORDER BY id ASC')->fetchAll();
+        $this->view('admin/users', [
+            'pageTitle' => 'Users & Roles - NexaQuare',
+            'users' => $users,
+            'roles' => $roles,
+            'flash' => Session::flash('success'),
+        ], 'admin');
+    }
+}

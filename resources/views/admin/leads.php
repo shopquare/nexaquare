@@ -1,0 +1,69 @@
+<h1 style="margin-bottom:18px;">Leads, Inquiries &amp; Subscribers</h1>
+<?php require COMPONENTS_PATH . '/alert.php'; ?>
+
+<h3>Quote Requests (<?= (int) $quotes['total'] ?>)</h3>
+<div class="admin-table-wrap" style="margin-bottom:28px;">
+  <table class="admin-table">
+    <thead><tr><th>Client</th><th>Service</th><th>Details</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+      <?php if (empty($quotes['items'])): ?>
+        <tr><td colspan="5">No quote requests yet.</td></tr>
+      <?php else: foreach ($quotes['items'] as $q): ?>
+        <tr>
+          <td><strong><?= e($q['name']) ?></strong><br><small><?= e($q['email']) ?></small></td>
+          <td><?= e($q['service']) ?></td>
+          <td><?= e($q['details']) ?></td>
+          <td>
+            <form action="<?= e(url('/admin/quotes/' . $q['id'] . '/status')) ?>" method="post" style="display:flex; gap:6px;">
+              <?= csrf_field() ?>
+              <select name="status" class="form-control" style="padding:4px 8px; font-size:13px;">
+                <?php foreach (['new', 'reviewing', 'quoted', 'closed'] as $st): ?>
+                  <option value="<?= $st ?>" <?= $q['status'] === $st ? 'selected' : '' ?>><?= ucfirst($st) ?></option>
+                <?php endforeach; ?>
+              </select>
+              <button class="btn btn-outline btn-sm" type="submit">Save</button>
+            </form>
+          </td>
+          <td><small><?= e($q['created_at']) ?></small></td>
+        </tr>
+      <?php endforeach; endif; ?>
+    </tbody>
+  </table>
+</div>
+
+<h3>Contact Messages (<?= (int) $contacts['total'] ?>)</h3>
+<div class="admin-table-wrap" style="margin-bottom:28px;">
+  <table class="admin-table">
+    <thead><tr><th>Sender</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+    <tbody>
+      <?php if (empty($contacts['items'])): ?>
+        <tr><td colspan="4">No contact messages yet.</td></tr>
+      <?php else: foreach ($contacts['items'] as $c): ?>
+        <tr>
+          <td><strong><?= e($c['name']) ?></strong><br><small><?= e($c['email']) ?></small></td>
+          <td><?= e($c['subject']) ?></td>
+          <td><?= e($c['message']) ?></td>
+          <td><small><?= e($c['created_at']) ?></small></td>
+        </tr>
+      <?php endforeach; endif; ?>
+    </tbody>
+  </table>
+</div>
+
+<h3>Newsletter Subscribers (<?= count($subscribers) ?>)</h3>
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead><tr><th>Email</th><th>Status</th><th>Subscribed At</th></tr></thead>
+    <tbody>
+      <?php if (empty($subscribers)): ?>
+        <tr><td colspan="3">No subscribers yet.</td></tr>
+      <?php else: foreach ($subscribers as $sub): ?>
+        <tr>
+          <td><?= e($sub['email']) ?></td>
+          <td><span class="badge"><?= e($sub['status']) ?></span></td>
+          <td><small><?= e($sub['created_at']) ?></small></td>
+        </tr>
+      <?php endforeach; endif; ?>
+    </tbody>
+  </table>
+</div>

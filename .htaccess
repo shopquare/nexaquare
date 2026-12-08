@@ -1,0 +1,17 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to sensitive directories and files
+    RewriteRule ^(app|config|core|database|modules|resources|routes|storage)/ - [F,L]
+    RewriteRule ^(\.env|\.gitignore|composer\.json)$ - [F,L]
+
+    # Serve existing static assets (CSS, JS, images, lottie) directly
+    RewriteCond %{REQUEST_URI} ^.*/assets/ [NC]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Route all web and API requests (including legacy .html paths) through front controller
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+Options -Indexes

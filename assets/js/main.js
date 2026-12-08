@@ -1,4 +1,59 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const baseUrl = document.querySelector('meta[name="base-url"]')?.content || "";
+
+  // Reusable AJAX helper with duplicate-submit guard & CSRF
+  const submitAjaxForm = async (form, msgEl, onSuccess) => {
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn?.disabled) return;
+
+    const origText = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Please wait...";
+    }
+    if (msgEl) {
+      msgEl.textContent = "";
+      msgEl.className = "form-msg";
+    }
+
+    try {
+      const formData = new FormData(form);
+      const res = await fetch(form.getAttribute("action"), {
+        method: "POST",
+        headers: {
+          "X-CSRF-TOKEN": csrfToken,
+          Accept: "application/json",
+        },
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        const firstErr = json.errors ? Object.values(json.errors).flat()[0] : null;
+        if (msgEl) {
+          msgEl.textContent = firstErr || json.message || "Request failed. Please try again.";
+          msgEl.className = "form-msg err";
+        }
+      } else {
+        if (msgEl) {
+          msgEl.textContent = json.message || "Success!";
+          msgEl.className = "form-msg ok";
+        }
+        if (typeof onSuccess === "function") onSuccess(json);
+      }
+    } catch {
+      if (msgEl) {
+        msgEl.textContent = "Network error. Please try again.";
+        msgEl.className = "form-msg err";
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+  };
+
   // Sticky header shadow & back-to-top button
   const header = document.querySelector(".site-header");
   const backTop = document.getElementById("backToTop");
@@ -32,12 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Request Quote Modal (#hrq)
   const modal = document.getElementById("quoteModal");
-  const openModal = () => {
-    if (modal) modal.classList.add("open");
-  };
-  const closeModal = () => {
-    if (modal) modal.classList.remove("open");
-  };
+  const openModal = () => modal?.classList.add("open");
+  const closeModal = () => modal?.classList.remove("open");
 
   document.querySelectorAll('a[href="#hrq"], [data-open-quote]').forEach((el) => {
     el.addEventListener("click", (e) => {
@@ -53,93 +104,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Quote Form submission
+  // Quote Form AJAX
   const quoteForm = document.getElementById("quoteForm");
   if (quoteForm) {
     quoteForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const msg = quoteForm.querySelector(".form-msg");
-      const name = quoteForm.querySelector('[name="name"]')?.value.trim();
-      const email = quoteForm.querySelector('[name="email"]')?.value.trim();
-      if (!name || !email || !email.includes("@")) {
-        if (msg) {
-          msg.textContent = "Please enter your name and a valid email address.";
-          msg.className = "form-msg err";
-        }
-        return;
-      }
-      if (msg) {
-        msg.textContent = "Thank you! Your quote request has been received. We will contact you shortly.";
-        msg.className = "form-msg ok";
-      }
-      quoteForm.reset();
+      submitAjaxForm(quoteForm, quoteForm.querySelector(".form-msg"), () => quoteForm.reset());
     });
   }
 
-  // Newsletter Forms
+  // Newsletter Forms AJAX
   document.querySelectorAll(".newsletter-form").forEach((form) => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = form.querySelector('input[type="email"]')?.value.trim();
       const msg = form.parentElement.querySelector(".form-msg");
-      if (!email || !email.includes("@")) {
-        if (msg) {
-          msg.textContent = "Ops! Something went wrong, please enter a valid email.";
-          msg.className = "form-msg err";
-        }
-        return;
-      }
-      if (msg) {
-        msg.textContent = "You have been successfully Subscribed!";
-        msg.className = "form-msg ok";
-      }
-      form.reset();
+      submitAjaxForm(form, msg, () => form.reset());
     });
   });
 
-  // Contact Form
+  // Contact Form AJAX
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const msg = contactForm.querySelector(".form-msg");
-      const name = contactForm.querySelector('[name="name"]')?.value.trim();
-      const email = contactForm.querySelector('[name="email"]')?.value.trim();
-      const message = contactForm.querySelector('[name="message"]')?.value.trim();
-      if (!name || !email || !email.includes("@") || !message) {
-        if (msg) {
-          msg.textContent = "Please fill in all required fields with a valid email.";
-          msg.className = "form-msg err";
-        }
-        return;
-      }
-      if (msg) {
-        msg.textContent = "Message sent! Our team at NexaQuare will reply within 24 hours.";
-        msg.className = "form-msg ok";
-      }
-      contactForm.reset();
+      submitAjaxForm(contactForm, contactForm.querySelector(".form-msg"), () => contactForm.reset());
     });
   }
 
-  // Customer Cabinet Login Form
+  // Customer Cabinet Login Form AJAX
   const loginForm = document.getElementById("cabinetLoginForm");
   if (loginForm) {
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const msg = loginForm.querySelector(".form-msg");
-      const email = loginForm.querySelector('[name="email"]')?.value.trim();
-      const pass = loginForm.querySelector('[name="password"]')?.value.trim();
-      if (!email || !pass) {
-        if (msg) {
-          msg.textContent = "Please enter both your email address and password.";
-          msg.className = "form-msg err";
+      submitAjaxForm(loginForm, loginForm.querySelector(".form-msg"), (json) => {
+        if (json.data?.redirect) {
+          window.location.href = json.data.redirect;
         }
-        return;
-      }
-      if (msg) {
-        msg.textContent = "Sign-in request verified. Demo environment — contact hey@nexaquare.com for live tenant access.";
-        msg.className = "form-msg ok";
-      }
+      });
     });
   }
 
@@ -201,23 +202,6 @@ document.addEventListener("DOMContentLoaded", () => {
     bars.forEach((b) => barObs.observe(b));
   }
 
-  // Blog Category Filter (on blogs.html)
-  const filterBtns = document.querySelectorAll("[data-blog-filter]");
-  if (filterBtns.length) {
-    filterBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const cat = btn.dataset.blogFilter;
-        filterBtns.forEach((b) => b.classList.remove("btn-primary"));
-        filterBtns.forEach((b) => b.classList.add("btn-outline"));
-        btn.classList.remove("btn-outline");
-        btn.classList.add("btn-primary");
-        document.querySelectorAll("[data-blog-cat]").forEach((card) => {
-          card.style.display = cat === "all" || card.dataset.blogCat === cat ? "" : "none";
-        });
-      });
-    });
-  }
-
   // Founder's Note Carousel
   const slides = document.querySelectorAll(".founder-slide");
   const dots = document.querySelectorAll(".carousel-dot");
@@ -238,11 +222,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (heroSearch) {
     heroSearch.addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = (heroSearch.querySelector("input")?.value || "").trim().toLowerCase();
-      if (q.includes("edu") || q.includes("school") || q.includes("erp")) {
-        window.location.href = "our-digital-products.html";
+      const q = (heroSearch.querySelector("input")?.value || "").trim();
+      if (q.toLowerCase().includes("edu") || q.toLowerCase().includes("school") || q.toLowerCase().includes("erp")) {
+        window.location.href = `${baseUrl}/products`;
       } else {
-        window.location.href = "services.html";
+        window.location.href = q ? `${baseUrl}/services?q=${encodeURIComponent(q)}` : `${baseUrl}/services`;
       }
     });
   }
@@ -267,12 +251,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "- EduQuare: All-in-One Cloud School Management ERP",
       ].join("\n");
       const blob = new Blob([text], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
+      a.href = blobUrl;
       a.download = "NexaQuare-Brochure.txt";
       a.click();
-      URL.revokeObjectURL(url);
+      URL.revokeObjectURL(blobUrl);
     });
   }
 });
