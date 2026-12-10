@@ -3,10 +3,26 @@
     <div>
       <h1><?= e($settings['hero_title'] ?? 'Modern IT & Tech Service Solution') ?></h1>
       <p class="hero-lead"><?= e($settings['hero_subtitle'] ?? '') ?></p>
-      <form id="heroSearchForm" class="hero-search" role="search" action="<?= e(url('/services')) ?>" method="get">
-        <input type="search" name="q" placeholder="Search services..." aria-label="Search services">
-        <button type="submit" aria-label="Search">🔍</button>
-      </form>
+      <div class="hero-search-wrap">
+        <form id="heroSearchForm" class="hero-search" role="search" action="<?= e(url('/services')) ?>" method="get" autocomplete="off">
+          <input id="heroSearchInput" type="search" name="q" placeholder="Search services, EduQuare, blogs..." aria-label="Search services, products, and articles" aria-autocomplete="list" aria-controls="heroSearchResults" aria-expanded="false">
+          <button id="heroSearchClear" class="hero-search-clear" type="button" aria-label="Clear search" hidden>×</button>
+          <button class="hero-search-submit" type="submit" aria-label="Search">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+        <div id="heroSearchResults" class="hero-search-results" role="listbox" hidden></div>
+        <div class="hero-search-chips" aria-label="Popular searches">
+          <span class="chips-label">Popular:</span>
+          <button type="button" class="search-chip" data-query="EduQuare">EduQuare ERP</button>
+          <button type="button" class="search-chip" data-query="Web">White-Label Web</button>
+          <button type="button" class="search-chip" data-query="Data">Data Analytics</button>
+          <button type="button" class="search-chip" data-query="Cloud">Cloud &amp; IT</button>
+        </div>
+      </div>
     </div>
     <div class="hero-spacer" aria-hidden="true"></div>
   </div>

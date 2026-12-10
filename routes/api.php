@@ -9,6 +9,7 @@ return static function (Router $router): void {
     // Public Read APIs
     $router->get('/api/services', [ApiController::class, 'servicesList']);
     $router->get('/api/blogs', [ApiController::class, 'blogsList']);
+    $router->get('/api/search', [ApiController::class, 'search']);
 
     // Form & Auth APIs (CSRF + Rate Limiting)
     $router->post('/api/quotes', [ApiController::class, 'submitQuote'], ['csrf', 'rate_limit:10']);

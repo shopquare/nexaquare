@@ -217,12 +217,169 @@ document.addEventListener("DOMContentLoaded", () => {
     dots.forEach((d, i) => d.addEventListener("click", () => showSlide(i)));
   }
 
-  // Hero Service Search
+  // Hero Dynamic Live Search
   const heroSearch = document.getElementById("heroSearchForm");
   if (heroSearch) {
+    const input = document.getElementById("heroSearchInput");
+    const clearBtn = document.getElementById("heroSearchClear");
+    const resultsBox = document.getElementById("heroSearchResults");
+    const chips = document.querySelectorAll(".search-chip");
+    let debounceTimer = null;
+    let activeIdx = -1;
+    let currentItems = [];
+
+    const escapeHtml = (str) =>
+      String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[ch]));
+
+    const highlightMatch = (text, query) => {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return safe.replace(new RegExp(`(${escapedQ})`, "ig"), "<mark>$1</mark>");
+    };
+
+    const closeResults = () => {
+      if (!resultsBox || !input) return;
+      resultsBox.hidden = true;
+      resultsBox.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      activeIdx = -1;
+      currentItems = [];
+    };
+
+    const renderResults = (items, query) => {
+      if (!resultsBox || !input) return;
+      currentItems = items || [];
+      activeIdx = -1;
+
+      if (!currentItems.length) {
+        resultsBox.innerHTML = `
+          <div class="search-empty">
+            No exact matches for <strong>${escapeHtml(query)}</strong>.
+            <a href="${escapeHtml(baseUrl)}/services?q=${encodeURIComponent(query)}">Browse all services →</a>
+          </div>`;
+        resultsBox.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+        return;
+      }
+
+      const header = query
+        ? `<div class="search-results-head">Results for "${escapeHtml(query)}"</div>`
+        : `<div class="search-results-head">Quick Suggestions</div>`;
+
+      const rows = currentItems
+        .map((item, idx) => {
+          const titleHtml = highlightMatch(item.title, query);
+          const sub = item.subtitle ? `<span class="sr-sub">${escapeHtml(item.subtitle)}</span>` : "";
+          return `
+            <a class="search-result-item" role="option" data-idx="${idx}" href="${escapeHtml(item.url)}">
+              <span class="sr-badge sr-badge-${escapeHtml(String(item.type || "page").toLowerCase())}">${escapeHtml(item.type)}</span>
+              <span class="sr-text">
+                <span class="sr-title">${titleHtml}</span>
+                ${sub}
+              </span>
+            </a>`;
+        })
+        .join("");
+
+      resultsBox.innerHTML = header + rows;
+      resultsBox.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    };
+
+    const fetchSearch = async (query) => {
+      if (!resultsBox) return;
+      try {
+        const res = await fetch(`${baseUrl}/api/search?q=${encodeURIComponent(query)}`, {
+          headers: { Accept: "application/json" },
+        });
+        const json = await res.json();
+        if (json?.success && json.data) {
+          renderResults(json.data.results || [], query);
+        }
+      } catch {
+        // Fallback silently on network error
+      }
+    };
+
+    const setActive = (nextIdx) => {
+      const links = resultsBox?.querySelectorAll(".search-result-item") || [];
+      if (!links.length) return;
+      activeIdx = (nextIdx + links.length) % links.length;
+      links.forEach((el, i) => {
+        el.classList.toggle("active", i === activeIdx);
+      });
+      links[activeIdx]?.scrollIntoView({ block: "nearest" });
+    };
+
+    if (input) {
+      input.addEventListener("focus", () => {
+        fetchSearch(input.value.trim());
+      });
+
+      input.addEventListener("input", () => {
+        const q = input.value.trim();
+        if (clearBtn) clearBtn.hidden = input.value.length === 0;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => fetchSearch(q), 180);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (resultsBox?.hidden) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          setActive(activeIdx + 1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          setActive(activeIdx - 1);
+        } else if (e.key === "Escape") {
+          closeResults();
+        } else if (e.key === "Enter" && activeIdx >= 0 && currentItems[activeIdx]) {
+          e.preventDefault();
+          window.location.href = currentItems[activeIdx].url;
+        }
+      });
+    }
+
+    if (clearBtn && input) {
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        clearBtn.hidden = true;
+        input.focus();
+        fetchSearch("");
+      });
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const q = chip.getAttribute("data-query") || "";
+        if (!input) return;
+        input.value = q;
+        if (clearBtn) clearBtn.hidden = false;
+        input.focus();
+        fetchSearch(q);
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".hero-search-wrap")) {
+        closeResults();
+      }
+    });
+
     heroSearch.addEventListener("submit", (e) => {
       e.preventDefault();
-      const q = (heroSearch.querySelector("input")?.value || "").trim();
+      if (activeIdx >= 0 && currentItems[activeIdx]) {
+        window.location.href = currentItems[activeIdx].url;
+        return;
+      }
+      const q = (input?.value || "").trim();
       if (q.toLowerCase().includes("edu") || q.toLowerCase().includes("school") || q.toLowerCase().includes("erp")) {
         window.location.href = `${baseUrl}/products`;
       } else {

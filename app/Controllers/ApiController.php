@@ -6,7 +6,9 @@ namespace App\Controllers;
 
 use App\Models\BlogPostModel;
 use App\Models\ContactMessageModel;
+use App\Models\FaqModel;
 use App\Models\NewsletterModel;
+use App\Models\ProductModel;
 use App\Models\QuoteModel;
 use App\Models\ServiceModel;
 use App\Validators\Validator;
@@ -145,5 +147,121 @@ final class ApiController extends Controller
         $cat = (string) $this->request->query('category', 'all');
         $posts = (new BlogPostModel())->published($cat);
         $this->json(true, 'Blog posts loaded', ['posts' => $posts]);
+    }
+
+    public function search(): void
+    {
+        $q = trim((string) $this->request->query('q', ''));
+        $needle = mb_strtolower($q);
+        $results = [];
+
+        $services = (new ServiceModel())->active();
+        $product = (new ProductModel())->bySlug('eduquare');
+        $posts = (new BlogPostModel())->published();
+        $faqs = (new FaqModel())->active();
+
+        if ($needle === '') {
+            if ($product) {
+                $results[] = [
+                    'type' => 'Product',
+                    'title' => (string) ($product['name'] ?? 'EduQuare'),
+                    'subtitle' => trim(strip_tags((string) ($product['summary'] ?? 'All-in-One School Management System'))),
+                    'url' => url('/products'),
+                ];
+            }
+            foreach (array_slice($services, 0, 4) as $svc) {
+                $results[] = [
+                    'type' => 'Service',
+                    'title' => (string) $svc['title'],
+                    'subtitle' => trim(strip_tags((string) ($svc['summary'] ?? ''))),
+                    'url' => url('/services') . '?q=' . urlencode((string) $svc['title']),
+                ];
+            }
+            if ($posts !== []) {
+                $firstPost = $posts[0];
+                $results[] = [
+                    'type' => 'Blog',
+                    'title' => (string) $firstPost['title'],
+                    'subtitle' => trim(strip_tags((string) ($firstPost['excerpt'] ?? ''))),
+                    'url' => url('/blogs/' . $firstPost['slug']),
+                ];
+            }
+            $this->json(true, 'Suggestions loaded', [
+                'query' => '',
+                'results' => $results,
+            ]);
+            return;
+        }
+
+        if ($product) {
+            $prodHay = mb_strtolower(($product['name'] ?? '') . ' ' . ($product['summary'] ?? '') . ' ' . ($product['description'] ?? '') . ' school erp management system');
+            if (str_contains($prodHay, $needle)) {
+                $results[] = [
+                    'type' => 'Product',
+                    'title' => (string) ($product['name'] ?? 'EduQuare'),
+                    'subtitle' => trim(strip_tags((string) ($product['summary'] ?? 'All-in-One School Management System'))),
+                    'url' => url('/products'),
+                ];
+            }
+        }
+
+        foreach ($services as $svc) {
+            $hay = mb_strtolower(($svc['title'] ?? '') . ' ' . ($svc['summary'] ?? '') . ' ' . ($svc['category'] ?? ''));
+            if (str_contains($hay, $needle)) {
+                $results[] = [
+                    'type' => 'Service',
+                    'title' => (string) $svc['title'],
+                    'subtitle' => trim(strip_tags((string) ($svc['summary'] ?? ''))),
+                    'url' => url('/services') . '?q=' . urlencode((string) $svc['title']),
+                ];
+            }
+        }
+
+        foreach ($posts as $post) {
+            $hay = mb_strtolower(($post['title'] ?? '') . ' ' . ($post['excerpt'] ?? '') . ' ' . ($post['category'] ?? ''));
+            if (str_contains($hay, $needle)) {
+                $results[] = [
+                    'type' => 'Blog',
+                    'title' => (string) $post['title'],
+                    'subtitle' => trim(strip_tags((string) ($post['excerpt'] ?? ''))),
+                    'url' => url('/blogs/' . $post['slug']),
+                ];
+            }
+        }
+
+        foreach ($faqs as $faq) {
+            $hay = mb_strtolower(($faq['question'] ?? '') . ' ' . ($faq['answer'] ?? ''));
+            if (str_contains($hay, $needle)) {
+                $results[] = [
+                    'type' => 'FAQ',
+                    'title' => (string) $faq['question'],
+                    'subtitle' => trim(strip_tags((string) ($faq['answer'] ?? ''))),
+                    'url' => url('/about-us') . '#faq',
+                ];
+            }
+        }
+
+        $pages = [
+            ['title' => 'Why Partner With NexaQuare', 'subtitle' => 'Quality at scale, turnaround time, and cost-effective white-label delivery.', 'url' => url('/why-us'), 'keywords' => 'why us partner white label quality'],
+            ['title' => 'Our Customers & Case Highlights', 'subtitle' => 'Brands, agencies, and institutions powered by NexaQuare.', 'url' => url('/customers'), 'keywords' => 'customers clients portfolio case studies'],
+            ['title' => 'About NexaQuare & Leadership', 'subtitle' => 'Our team, core values, and company story.', 'url' => url('/about-us'), 'keywords' => 'about us team founder leadership'],
+            ['title' => 'Careers at NexaQuare', 'subtitle' => 'Explore open opportunities and join our engineering team.', 'url' => url('/careers'), 'keywords' => 'careers jobs hiring engineering'],
+            ['title' => 'Contact Us & Request a Quote', 'subtitle' => 'Talk to our team for white-label IT or an EduQuare demo.', 'url' => url('/contact-us'), 'keywords' => 'contact quote demo support email phone'],
+        ];
+        foreach ($pages as $pg) {
+            if (str_contains(mb_strtolower($pg['title'] . ' ' . $pg['subtitle'] . ' ' . $pg['keywords']), $needle)) {
+                $results[] = [
+                    'type' => 'Page',
+                    'title' => $pg['title'],
+                    'subtitle' => $pg['subtitle'],
+                    'url' => $pg['url'],
+                ];
+            }
+        }
+
+        $this->json(true, 'Search results loaded', [
+            'query' => $q,
+            'results' => array_slice($results, 0, 8),
+        ]);
     }
 }
