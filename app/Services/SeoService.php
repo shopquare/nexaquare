@@ -39,8 +39,14 @@ final class SeoService
             return $path;
         }
 
+        $origin = self::baseOrigin();
         $relative = url($path);
-        return self::baseOrigin() . $relative;
+        $basePath = app_base_url();
+        if ($basePath !== '' && str_ends_with($origin, $basePath) && str_starts_with($relative, $basePath)) {
+            $relative = substr($relative, strlen($basePath)) ?: '/';
+        }
+
+        return $origin . $relative;
     }
 
     public static function buildMeta(array $data): array

@@ -4,7 +4,7 @@
 
 <div class="card" style="margin-bottom:24px;">
   <h3>Publish New Post</h3>
-  <form action="<?= e(url('/admin/blogs')) ?>" method="post">
+  <form action="<?= e(url('/admin/blogs')) ?>" method="post" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="grid-2">
       <div class="form-group">
@@ -16,9 +16,23 @@
         <input id="blog-cat" class="form-control" type="text" name="category" value="Engineering" required>
       </div>
     </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="blog-image-file">Featured Image Upload (optional)</label>
+        <input id="blog-image-file" class="form-control" type="file" name="featured_image_file" accept="image/jpeg,image/png,image/webp,image/gif">
+      </div>
+      <div class="form-group">
+        <label for="blog-image-url">Or Featured Image Path / URL</label>
+        <input id="blog-image-url" class="form-control" type="text" name="featured_image" placeholder="assets/images/eduquare-1024x559.webp">
+      </div>
+    </div>
     <div class="form-group">
       <label for="blog-excerpt">Excerpt *</label>
       <textarea id="blog-excerpt" class="form-control" name="excerpt" rows="2" required></textarea>
+    </div>
+    <div class="form-group">
+      <label for="blog-content">Article Content (supports <code>## Heading</code> and <code>- bullet</code>)</label>
+      <textarea id="blog-content" class="form-control" name="content" rows="5" placeholder="Write the full article content..."></textarea>
     </div>
     <button class="btn btn-primary btn-sm" type="submit">Publish Post</button>
   </form>

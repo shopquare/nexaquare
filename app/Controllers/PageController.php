@@ -212,11 +212,18 @@ final class PageController extends Controller
 
     public function blogDetail(string $slug): void
     {
-        $post = (new BlogPostModel())->bySlug($slug);
+        $blogModel = new BlogPostModel();
+        $post = $blogModel->bySlug($slug);
         if (!$post) {
             \Core\Response::abort(404, 'Blog post not found.');
             return;
         }
+        $allPosts = $blogModel->published();
+        $relatedPosts = array_values(array_filter($allPosts, static function (array $item) use ($post): bool {
+            return (int) $item['id'] !== (int) $post['id'];
+        }));
+        $relatedPosts = array_slice($relatedPosts, 0, 2);
+
         $site = SiteService::sharedData();
         $settings = $site['settings'] ?? [];
 
@@ -238,6 +245,7 @@ final class PageController extends Controller
                 SeoService::blogPostingSchema($post, $settings),
             ],
             'post' => $post,
+            'relatedPosts' => $relatedPosts,
         ]);
     }
 

@@ -232,10 +232,37 @@ function run_seed(PDO $pdo): void
 
         // 13. Blogs
         $adminId = (int) $pdo->query("SELECT id FROM users WHERE email = 'admin@nexaquare.com'")->fetchColumn();
-        $stmtBlog = $pdo->prepare('INSERT IGNORE INTO blog_posts (author_id, title, slug, category, excerpt, content, status) VALUES (?, ?, ?, ?, ?, ?, ?)');
-        $stmtBlog->execute([$adminId, 'Why Agencies Choose Silent Technical Partners', 'why-agencies-choose-silent-partners', 'White-Label IT', 'How white-label engineering lets digital agencies scale delivery without adding full-time overhead.', 'White-label technical partnerships allow agencies to accept larger, more complex client engagements with confidence while maintaining 100% brand ownership.', 'published']);
-        $stmtBlog->execute([$adminId, 'Digitizing School Operations with EduQuare', 'digitizing-school-operations-eduquare', 'EduQuare ERP', 'From paperless admissions to real-time parent updates, see how cloud ERPs transform institutions.', 'EduQuare unifies admissions, attendance, fee invoicing, payroll, and parent communication into a single cloud-native platform.', 'published']);
-        $stmtBlog->execute([$adminId, 'Building Lightweight, High-Speed Web Platforms', 'building-lightweight-web-platforms', 'Engineering', 'Why clean semantic HTML, modular PHP, and zero-bloat JavaScript outperform heavy page builders.', 'Lean architecture cuts page weight by over 90%, improves Core Web Vitals, and keeps hosting costs predictable on standard shared hosting.', 'published']);
+        $stmtBlog = $pdo->prepare('INSERT IGNORE INTO blog_posts (author_id, title, slug, category, excerpt, content, featured_image, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $stmtBlog->execute([
+            $adminId,
+            'Why Agencies Choose Silent Technical Partners',
+            'why-agencies-choose-silent-partners',
+            'White-Label IT',
+            'How white-label engineering lets digital agencies scale delivery without adding full-time overhead.',
+            "Digital agencies often face a difficult growth bottleneck: winning larger enterprise or custom software projects without inflating fixed payroll costs.\n\n## The Silent Partner Advantage\n\nWhite-label technical partnerships allow agencies to accept complex web, SaaS, and infrastructure engagements with confidence while maintaining 100% brand ownership.\n\n- Predictable delivery timelines with dedicated engineering pods\n- Zero recruitment lag or bench-cost overhead during quiet quarters\n- Clean, documented codebases built to your agency's standards\n\n## Scaling Without Compromise\n\nAt NexaQuare, our teams operate invisibly behind your brand. From architecture and UI engineering to QA and deployment, your clients experience seamless execution while you focus on strategy and relationships.",
+            'assets/images/wireframe-img-1-e1708013680578.webp',
+            'published',
+        ]);
+        $stmtBlog->execute([
+            $adminId,
+            'Digitizing School Operations with EduQuare',
+            'digitizing-school-operations-eduquare',
+            'EduQuare ERP',
+            'From paperless admissions to real-time parent updates, see how cloud ERPs transform institutions.',
+            "Educational institutions manage dozens of disconnected workflows every day—admissions, attendance, fee collection, timetables, payroll, and parent communication. When these live in spreadsheets and paper registers, administrative staff spend hours reconciling data.\n\n## Unified Cloud-Native Operations\n\nEduQuare unifies admissions, attendance, fee invoicing, payroll, and parent communication into a single cloud-native platform built by NexaQuare.\n\n- Paperless student onboarding and centralized academic records\n- Automated fee invoicing, receipts, and overdue reminders\n- Instant parent notifications for attendance, circulars, and exam results\n- Role-based dashboards for principals, teachers, accountants, and parents\n\n## Built for Growth & Reliability\n\nWhether managing a single campus or a multi-branch school group, EduQuare scales effortlessly with secure cloud backups, mobile-friendly access, and dedicated onboarding support.",
+            'assets/images/eduquare-1024x559.webp',
+            'published',
+        ]);
+        $stmtBlog->execute([
+            $adminId,
+            'Building Lightweight, High-Speed Web Platforms',
+            'building-lightweight-web-platforms',
+            'Engineering',
+            'Why clean semantic HTML, modular PHP, and zero-bloat JavaScript outperform heavy page builders.',
+            "Modern websites are frequently slowed down by bloated page builders, dozens of third-party scripts, and oversized CSS frameworks. That extra weight hurts Core Web Vitals, search rankings, and mobile conversions.\n\n## Why Lean Architecture Wins\n\nLean architecture cuts page weight by over 90%, improves Core Web Vitals, and keeps hosting costs predictable on standard shared or cloud hosting.\n\n- Semantic HTML5 for accessibility, SEO, and AI search readability\n- Modular PHP MVC with minimal dependencies and fast server rendering\n- Vanilla JavaScript with zero unnecessary runtime overhead\n\n## Long-Term Maintainability\n\nWhen every line of code has a clear purpose, teams ship features faster, security audits are simpler, and users enjoy instant page loads across every device.",
+            'assets/images/image-6-1536.webp',
+            'published',
+        ]);
 
         // 14. Customers
         if ((int) $pdo->query('SELECT COUNT(*) FROM customers')->fetchColumn() === 0) {

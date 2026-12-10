@@ -18,10 +18,15 @@
     <?php else: ?>
       <div class="grid-3">
         <?php foreach ($posts as $post): ?>
-          <article class="card">
+          <article class="card" style="display:flex; flex-direction:column;">
+            <?php if (!empty($post['featured_image'])): ?>
+              <a href="<?= e(url('/blogs/' . $post['slug'])) ?>" style="display:block; margin:-24px -24px 16px; overflow:hidden; border-radius:14px 14px 0 0; border-bottom:1px solid var(--border);">
+                <img src="<?= e(url((string) $post['featured_image'])) ?>" alt="<?= e($post['title']) ?>" loading="lazy" style="width:100%; height:190px; object-fit:cover;">
+              </a>
+            <?php endif; ?>
             <span class="eyebrow"><?= e($post['category']) ?></span>
             <h3><?= e($post['title']) ?></h3>
-            <p><?= e($post['excerpt']) ?></p>
+            <p style="flex:1;"><?= e($post['excerpt']) ?></p>
             <a href="<?= e(url('/blogs/' . $post['slug'])) ?>">Read &amp; Discuss →</a>
           </article>
         <?php endforeach; ?>

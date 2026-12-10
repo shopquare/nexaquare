@@ -6,6 +6,10 @@ $bannerSubtitle = $bannerSubtitle ?? ($page['hero_subtitle'] ?? '');
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="<?= e(url('/')) ?>">Home</a>
+      <?php if (!empty($bannerParent['label']) && !empty($bannerParent['url'])): ?>
+        <span aria-hidden="true">/</span>
+        <a href="<?= e($bannerParent['url']) ?>"><?= e($bannerParent['label']) ?></a>
+      <?php endif; ?>
       <span aria-hidden="true">/</span>
       <span><?= e($bannerTitle) ?></span>
     </nav>

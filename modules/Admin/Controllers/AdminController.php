@@ -148,14 +148,43 @@ final class AdminController extends Controller
             $this->redirect('/admin/blogs');
             return;
         }
+        $featuredImage = trim((string) ($data['featured_image'] ?? ''));
+        if (isset($_FILES['featured_image_file']) && ($_FILES['featured_image_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $tmp = (string) $_FILES['featured_image_file']['tmp_name'];
+            $size = (int) ($_FILES['featured_image_file']['size'] ?? 0);
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime = $finfo ? (string) finfo_file($finfo, $tmp) : '';
+            if ($finfo) {
+                finfo_close($finfo);
+            }
+            $extMap = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                'image/gif' => 'gif',
+            ];
+            if ($size > 0 && $size <= 5242880 && isset($extMap[$mime])) {
+                $uploadDir = BASE_PATH . '/public/uploads';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $filename = 'blog-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
+                if (move_uploaded_file($tmp, $uploadDir . '/' . $filename)) {
+                    $featuredImage = 'public/uploads/' . $filename;
+                }
+            }
+        }
+
         $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', (string) $data['title']), '-')) . '-' . time();
+        $content = trim((string) ($data['content'] ?? ''));
         (new BlogPostModel())->create([
             'author_id' => Auth::user()['id'] ?? null,
             'title' => trim((string) $data['title']),
             'slug' => $slug,
             'category' => trim((string) $data['category']),
             'excerpt' => trim((string) $data['excerpt']),
-            'content' => trim((string) ($data['content'] ?? $data['excerpt'])),
+            'content' => $content !== '' ? $content : trim((string) $data['excerpt']),
+            'featured_image' => $featuredImage !== '' ? $featuredImage : null,
             'status' => 'published',
         ]);
         Session::flash('success', 'Blog post published.');
