@@ -195,6 +195,54 @@ final class AdminController extends Controller
         $this->redirect('/admin/leads');
     }
 
+    public function exportSubscribers(): void
+    {
+        $rows = (new NewsletterModel())->findAll('1=1', [], 'created_at DESC');
+        $filename = 'nexaquare-subscribers-' . date('Y-m-d') . '.csv';
+
+        \Core\Response::sendSecurityHeaders();
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $out = fopen('php://output', 'w');
+        if ($out === false) {
+            return;
+        }
+        fputcsv($out, ['ID', 'Email', 'Status', 'IP Address', 'Subscribed At']);
+        foreach ($rows as $row) {
+            $safeCell = static function (string $val): string {
+                return preg_match('/^[=+\-@\t\r]/', $val) ? "'" . $val : $val;
+            };
+            fputcsv($out, [
+                (string) ($row['id'] ?? ''),
+                $safeCell((string) ($row['email'] ?? '')),
+                $safeCell((string) ($row['status'] ?? '')),
+                $safeCell((string) ($row['ip_address'] ?? '')),
+                $safeCell((string) ($row['created_at'] ?? '')),
+            ]);
+        }
+        fclose($out);
+    }
+
+    public function toggleSubscriber(string $id): void
+    {
+        $model = new NewsletterModel();
+        $sub = $model->find((int) $id);
+        if ($sub) {
+            $nextStatus = ($sub['status'] ?? '') === 'subscribed' ? 'unsubscribed' : 'subscribed';
+            $model->update((int) $id, ['status' => $nextStatus]);
+            Session::flash('success', 'Subscriber status updated to ' . $nextStatus . '.');
+        }
+        $this->redirect('/admin/leads');
+    }
+
+    public function deleteSubscriber(string $id): void
+    {
+        (new NewsletterModel())->delete((int) $id);
+        Session::flash('success', 'Subscriber removed.');
+        $this->redirect('/admin/leads');
+    }
+
     public function settings(): void
     {
         $rows = (new SettingModel())->findAll('1=1', [], 'setting_group ASC, id ASC');

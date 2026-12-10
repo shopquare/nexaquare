@@ -69,6 +69,9 @@ return static function (Router $router): void {
 
     $router->get('/admin/leads', [AdminController::class, 'leads'], ['admin', 'permission:leads.manage']);
     $router->post('/admin/quotes/{id}/status', [AdminController::class, 'updateQuoteStatus'], ['admin', 'permission:leads.manage', 'csrf']);
+    $router->get('/admin/subscribers/export', [AdminController::class, 'exportSubscribers'], ['admin', 'permission:leads.manage']);
+    $router->post('/admin/subscribers/{id}/toggle', [AdminController::class, 'toggleSubscriber'], ['admin', 'permission:leads.manage', 'csrf']);
+    $router->post('/admin/subscribers/{id}/delete', [AdminController::class, 'deleteSubscriber'], ['admin', 'permission:leads.manage', 'csrf']);
 
     $router->get('/admin/settings', [AdminController::class, 'settings'], ['admin', 'permission:settings.manage']);
     $router->post('/admin/settings', [AdminController::class, 'saveSettings'], ['admin', 'permission:settings.manage', 'csrf']);

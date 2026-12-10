@@ -51,18 +51,36 @@
   </table>
 </div>
 
-<h3>Newsletter Subscribers (<?= count($subscribers) ?>)</h3>
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+  <h3 style="margin:0;">Newsletter Subscribers (<?= count($subscribers) ?>)</h3>
+  <?php if (!empty($subscribers)): ?>
+    <a class="btn btn-outline btn-sm" href="<?= e(url('/admin/subscribers/export')) ?>">Export CSV</a>
+  <?php endif; ?>
+</div>
 <div class="admin-table-wrap">
   <table class="admin-table">
-    <thead><tr><th>Email</th><th>Status</th><th>Subscribed At</th></tr></thead>
+    <thead><tr><th>Email</th><th>Status</th><th>Subscribed At</th><th>Actions</th></tr></thead>
     <tbody>
       <?php if (empty($subscribers)): ?>
-        <tr><td colspan="3">No subscribers yet.</td></tr>
+        <tr><td colspan="4">No subscribers yet.</td></tr>
       <?php else: foreach ($subscribers as $sub): ?>
+        <?php $isSubscribed = ($sub['status'] ?? '') === 'subscribed'; ?>
         <tr>
           <td data-label="Email"><?= e($sub['email']) ?></td>
           <td data-label="Status"><span class="badge"><?= e($sub['status']) ?></span></td>
           <td data-label="Subscribed"><small><?= e($sub['created_at']) ?></small></td>
+          <td data-label="Actions">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <form action="<?= e(url('/admin/subscribers/' . $sub['id'] . '/toggle')) ?>" method="post" style="margin:0;">
+                <?= csrf_field() ?>
+                <button class="btn btn-outline btn-sm" type="submit"><?= $isSubscribed ? 'Unsubscribe' : 'Resubscribe' ?></button>
+              </form>
+              <form action="<?= e(url('/admin/subscribers/' . $sub['id'] . '/delete')) ?>" method="post" style="margin:0;" onsubmit="return confirm('Remove this subscriber?');">
+                <?= csrf_field() ?>
+                <button class="btn btn-outline btn-sm" type="submit" style="color:#c62828; border-color:#f5c2c7;">Delete</button>
+              </form>
+            </div>
+          </td>
         </tr>
       <?php endforeach; endif; ?>
     </tbody>
