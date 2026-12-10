@@ -26,6 +26,7 @@ $isLoginView = str_contains($currentPath ?? '', '/admin/login');
         <div class="admin-brand">NexaQuare Admin</div>
         <nav class="admin-nav-links">
           <a href="<?= e(url('/admin')) ?>" class="<?= ($currentPath === '/admin') ? 'active' : '' ?>">Dashboard</a>
+          <a href="<?= e(url('/admin/products')) ?>" class="<?= str_starts_with($currentPath, '/admin/products') ? 'active' : '' ?>">Products</a>
           <a href="<?= e(url('/admin/services')) ?>" class="<?= str_starts_with($currentPath, '/admin/services') ? 'active' : '' ?>">Services</a>
           <a href="<?= e(url('/admin/blogs')) ?>" class="<?= str_starts_with($currentPath, '/admin/blogs') ? 'active' : '' ?>">Blogs</a>
           <a href="<?= e(url('/admin/leads')) ?>" class="<?= str_starts_with($currentPath, '/admin/leads') ? 'active' : '' ?>">Leads &amp; Quotes</a>

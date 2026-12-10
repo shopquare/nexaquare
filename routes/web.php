@@ -60,6 +60,10 @@ return static function (Router $router): void {
     $router->post('/admin/logout', [AdminController::class, 'logout'], ['admin', 'csrf']);
 
     $router->get('/admin', [AdminController::class, 'dashboard'], ['admin', 'permission:dashboard.view']);
+    $router->get('/admin/products', [AdminController::class, 'products'], ['admin', 'permission:products.manage']);
+    $router->post('/admin/products', [AdminController::class, 'storeProduct'], ['admin', 'permission:products.manage', 'csrf']);
+    $router->post('/admin/products/{id}/toggle', [AdminController::class, 'toggleProduct'], ['admin', 'permission:products.manage', 'csrf']);
+    $router->post('/admin/products/{id}/delete', [AdminController::class, 'deleteProduct'], ['admin', 'permission:products.manage', 'csrf']);
     $router->get('/admin/services', [AdminController::class, 'services'], ['admin', 'permission:services.manage']);
     $router->post('/admin/services', [AdminController::class, 'storeService'], ['admin', 'permission:services.manage', 'csrf']);
     $router->post('/admin/services/{id}/delete', [AdminController::class, 'deleteService'], ['admin', 'permission:services.manage', 'csrf']);

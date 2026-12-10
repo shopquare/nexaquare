@@ -9,6 +9,7 @@ use App\Models\ContactMessageModel;
 use App\Models\ModuleModel;
 use App\Models\NewsletterModel;
 use App\Models\PageModel;
+use App\Models\ProductModel;
 use App\Models\QuoteModel;
 use App\Models\ServiceModel;
 use App\Models\SettingModel;
@@ -59,6 +60,7 @@ final class AdminController extends Controller
         $contactsModel = new ContactMessageModel();
         $subsModel = new NewsletterModel();
         $servicesModel = new ServiceModel();
+        $productsModel = new ProductModel();
         $blogsModel = new BlogPostModel();
         $usersModel = new UserModel();
 
@@ -70,6 +72,7 @@ final class AdminController extends Controller
                 'contacts' => $contactsModel->count(),
                 'unread_contacts' => $contactsModel->count("status = 'unread'"),
                 'subscribers' => $subsModel->count("status = 'subscribed'"),
+                'products' => $productsModel->count('is_active = 1'),
                 'services' => $servicesModel->count('is_active = 1'),
                 'blogs' => $blogsModel->count("status = 'published'"),
                 'users' => $usersModel->count(),
@@ -77,6 +80,128 @@ final class AdminController extends Controller
             'recentQuotes' => $quotesModel->findAll('1=1', [], 'created_at DESC LIMIT 5'),
             'recentContacts' => $contactsModel->findAll('1=1', [], 'created_at DESC LIMIT 5'),
         ], 'admin');
+    }
+
+    public function products(): void
+    {
+        $model = new ProductModel();
+        $items = $model->findAll('1=1', [], 'id ASC');
+        $editId = (int) $this->request->query('edit', 0);
+        $editing = $editId > 0 ? $model->find($editId) : null;
+
+        $this->view('admin/products', [
+            'pageTitle' => 'Manage Products - NexaQuare',
+            'products' => $items,
+            'editing' => $editing,
+            'flash' => Session::flash('success'),
+            'error' => Session::flash('error'),
+        ], 'admin');
+    }
+
+    public function storeProduct(): void
+    {
+        $data = $this->request->all();
+        $errors = Validator::validate($data, [
+            'name' => 'required|min:2|max:120',
+            'tagline' => 'required|min:3|max:200',
+            'description' => 'required|min:5|max:2000',
+        ]);
+        if ($errors !== []) {
+            Session::flash('error', 'Name, tagline, and description are required.');
+            $this->redirect('/admin/products');
+            return;
+        }
+
+        $model = new ProductModel();
+        $editId = (int) ($data['id'] ?? 0);
+        $existing = $editId > 0 ? $model->find($editId) : null;
+
+        $rawSlug = trim((string) ($data['slug'] ?? ''));
+        $slugSource = $rawSlug !== '' ? $rawSlug : (string) $data['name'];
+        $slug = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', $slugSource), '-'));
+        if ($slug === '') {
+            $slug = 'product-' . time();
+        }
+
+        $imagePath = trim((string) ($data['image'] ?? ($existing['image'] ?? '')));
+        if (isset($_FILES['image_file']) && ($_FILES['image_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $tmp = (string) $_FILES['image_file']['tmp_name'];
+            $size = (int) ($_FILES['image_file']['size'] ?? 0);
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime = $finfo ? (string) finfo_file($finfo, $tmp) : '';
+            if ($finfo) {
+                finfo_close($finfo);
+            }
+            $extMap = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                'image/gif' => 'gif',
+            ];
+            if ($size > 0 && $size <= 5242880 && isset($extMap[$mime])) {
+                $uploadDir = BASE_PATH . '/public/uploads';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0755, true);
+                }
+                $filename = 'product-' . time() . '-' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
+                if (move_uploaded_file($tmp, $uploadDir . '/' . $filename)) {
+                    $imagePath = 'public/uploads/' . $filename;
+                }
+            }
+        }
+
+        $featuresRaw = trim((string) ($data['features_json'] ?? ''));
+        if ($featuresRaw !== '') {
+            $decoded = json_decode($featuresRaw, true);
+            if (!is_array($decoded)) {
+                Session::flash('error', 'Features JSON must be valid JSON.');
+                $this->redirect('/admin/products' . ($existing ? '?edit=' . $editId : ''));
+                return;
+            }
+            $featuresJson = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            $featuresJson = $existing ? (string) ($existing['features_json'] ?? '{}') : '{}';
+        }
+
+        $payload = [
+            'name' => trim((string) $data['name']),
+            'slug' => $slug,
+            'tagline' => trim((string) $data['tagline']),
+            'description' => trim((string) $data['description']),
+            'image' => $imagePath !== '' ? $imagePath : 'assets/images/eduquare-1024x559.webp',
+            'features_json' => $featuresJson,
+            'is_active' => isset($data['is_active']) ? 1 : 0,
+        ];
+
+        if ($existing) {
+            $model->update($editId, $payload);
+            Session::flash('success', 'Product updated successfully.');
+        } else {
+            $model->create($payload);
+            Session::flash('success', 'Product created successfully.');
+        }
+        SiteService::clearCache();
+        $this->redirect('/admin/products');
+    }
+
+    public function toggleProduct(string $id): void
+    {
+        $model = new ProductModel();
+        $prod = $model->find((int) $id);
+        if ($prod) {
+            $model->update((int) $id, ['is_active' => $prod['is_active'] ? 0 : 1]);
+            SiteService::clearCache();
+            Session::flash('success', 'Product status updated.');
+        }
+        $this->redirect('/admin/products');
+    }
+
+    public function deleteProduct(string $id): void
+    {
+        (new ProductModel())->delete((int) $id);
+        SiteService::clearCache();
+        Session::flash('success', 'Product deleted.');
+        $this->redirect('/admin/products');
     }
 
     public function services(): void

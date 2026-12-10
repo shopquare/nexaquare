@@ -1,7 +1,8 @@
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
   <h1 style="margin:0;">Dashboard Overview</h1>
   <div class="admin-quick-actions" style="margin:0;">
-    <a class="btn btn-primary btn-sm" href="<?= e(url('/admin/services')) ?>">+ Add Service</a>
+    <a class="btn btn-primary btn-sm" href="<?= e(url('/admin/products')) ?>">+ Add Product</a>
+    <a class="btn btn-outline btn-sm" href="<?= e(url('/admin/services')) ?>">+ Add Service</a>
     <a class="btn btn-outline btn-sm" href="<?= e(url('/admin/blogs')) ?>">+ Publish Post</a>
     <a class="btn btn-outline btn-sm" href="<?= e(url('/admin/leads')) ?>">View Leads</a>
   </div>
@@ -24,8 +25,8 @@
     <small style="color:var(--muted);">Active list</small>
   </div>
   <div class="card">
-    <div style="color:var(--muted); font-size:13px;">Active Services &amp; Blogs</div>
-    <div style="font-size:2rem; font-weight:700; color:var(--navy);"><?= (int) $stats['services'] ?> / <?= (int) $stats['blogs'] ?></div>
+    <div style="color:var(--muted); font-size:13px;">Products, Services &amp; Blogs</div>
+    <div style="font-size:2rem; font-weight:700; color:var(--navy);"><?= (int) ($stats['products'] ?? 0) ?> / <?= (int) $stats['services'] ?> / <?= (int) $stats['blogs'] ?></div>
     <small style="color:var(--muted);"><?= (int) $stats['users'] ?> registered users</small>
   </div>
 </div>
