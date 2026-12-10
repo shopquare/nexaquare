@@ -106,6 +106,8 @@ jobs:
             --exclude-glob "log/*.log" \
             --exclude-glob "storage/logs/*.log" \
             --exclude-glob "storage/cache/*.json" \
+            --exclude-glob "society_app/" \
+            --exclude-glob "society_app/**" \
             . "$FTP_SERVER_DIR"
           bye
           EOF
