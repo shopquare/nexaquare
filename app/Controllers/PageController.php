@@ -43,18 +43,14 @@ final class PageController extends Controller
     public function products(): void
     {
         $page = (new PageModel())->bySlug('products');
-        $product = (new ProductModel())->bySlug('eduquare');
-        $plans = (new PricingPlanModel())->byType('product');
+        $products = (new ProductModel())->active();
 
         $schemas = [
             SeoService::breadcrumbSchema([
                 ['name' => 'Home', 'path' => '/'],
-                ['name' => 'Products', 'path' => '/products'],
+                ['name' => 'Our Digital Products', 'path' => '/products'],
             ]),
         ];
-        if ($product) {
-            $schemas[] = SeoService::productSchema($product, $plans);
-        }
 
         $this->view('pages/products', [
             'page' => $page,
@@ -62,8 +58,38 @@ final class PageController extends Controller
             'metaDescription' => $page['meta_description'] ?? '',
             'canonicalPath' => '/products',
             'schemas' => $schemas,
+            'products' => $products,
+        ]);
+    }
+
+    public function productDetail(string $slug): void
+    {
+        $product = (new ProductModel())->bySlug($slug);
+        if (!$product) {
+            \Core\Response::abort(404, 'Product not found.');
+            return;
+        }
+        $plans = ($slug === 'eduquare') ? (new PricingPlanModel())->byType('product') : [];
+        $externalUrl = ($slug === 'eduquare') ? 'https://eduquare.com/' : '';
+
+        $schemas = [
+            SeoService::breadcrumbSchema([
+                ['name' => 'Home', 'path' => '/'],
+                ['name' => 'Products', 'path' => '/products'],
+                ['name' => (string) $product['name'], 'path' => '/products/' . $slug],
+            ]),
+            SeoService::productSchema($product, $plans, $externalUrl),
+        ];
+
+        $this->view('pages/product-detail', [
+            'pageTitle' => ($product['name'] ?? 'Product') . ' - NexaQuare',
+            'metaDescription' => (string) ($product['tagline'] ?? $product['description'] ?? ''),
+            'canonicalPath' => '/products/' . $slug,
+            'ogImage' => !empty($product['image']) ? (string) $product['image'] : null,
+            'schemas' => $schemas,
             'product' => $product,
             'plans' => $plans,
+            'externalUrl' => $externalUrl,
         ]);
     }
 

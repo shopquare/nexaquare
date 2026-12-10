@@ -225,8 +225,9 @@ final class SeoService
         ];
     }
 
-    public static function productSchema(array $product, array $plans = []): array
+    public static function productSchema(array $product, array $plans = [], string $externalUrl = ''): array
     {
+        $slug = (string) ($product['slug'] ?? 'eduquare');
         $name = (string) ($product['name'] ?? 'EduQuare');
         $description = trim(strip_tags((string) ($product['description'] ?? $product['summary'] ?? 'All-in-One School Management System powered by NexaQuare.')));
         $schema = [
@@ -236,12 +237,15 @@ final class SeoService
             'applicationCategory' => 'EducationalApplication',
             'operatingSystem' => 'Web',
             'description' => $description,
-            'url' => self::absoluteUrl('/products'),
+            'url' => self::absoluteUrl('/products/' . $slug),
             'publisher' => [
                 '@type' => 'Organization',
                 'name' => 'NexaQuare',
             ],
         ];
+        if ($externalUrl !== '') {
+            $schema['sameAs'] = $externalUrl;
+        }
 
         $offers = [];
         foreach ($plans as $plan) {

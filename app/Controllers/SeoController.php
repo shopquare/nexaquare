@@ -100,6 +100,7 @@ final class SeoController extends Controller
         ];
 
         $posts = (new BlogPostModel())->published();
+        $products = (new ProductModel())->active();
         $today = date('Y-m-d');
 
         $xml = [];
@@ -113,6 +114,20 @@ final class SeoController extends Controller
             $xml[] = "    <lastmod>{$today}</lastmod>";
             $xml[] = "    <changefreq>{$page['changefreq']}</changefreq>";
             $xml[] = "    <priority>{$page['priority']}</priority>";
+            $xml[] = '  </url>';
+        }
+
+        foreach ($products as $prod) {
+            $slug = (string) ($prod['slug'] ?? '');
+            if ($slug === '') {
+                continue;
+            }
+            $loc = htmlspecialchars(SeoService::absoluteUrl('/products/' . $slug), ENT_XML1, 'UTF-8');
+            $xml[] = '  <url>';
+            $xml[] = "    <loc>{$loc}</loc>";
+            $xml[] = "    <lastmod>{$today}</lastmod>";
+            $xml[] = '    <changefreq>weekly</changefreq>';
+            $xml[] = '    <priority>0.9</priority>';
             $xml[] = '  </url>';
         }
 
@@ -160,7 +175,8 @@ final class SeoController extends Controller
         $out[] = '';
         $out[] = '## Core Pages';
         $out[] = '- [Home](' . SeoService::absoluteUrl('/') . '): Overview of NexaQuare white-label IT engineering and digital solutions.';
-        $out[] = '- [EduQuare Product](' . SeoService::absoluteUrl('/products') . '): All-in-One School Management System (ERP) for schools, teachers, and parents.';
+        $out[] = '- [Digital Products](' . SeoService::absoluteUrl('/products') . '): NexaQuare SaaS & digital product suite.';
+        $out[] = '- [EduQuare School ERP](' . SeoService::absoluteUrl('/products/eduquare') . '): All-in-One School Management System (also at https://eduquare.com/).';
         $out[] = '- [Services](' . SeoService::absoluteUrl('/services') . '): White-label web development, custom software, data analytics, and managed IT retainers.';
         $out[] = '- [Why Us](' . SeoService::absoluteUrl('/why-us') . '): Why agencies and businesses partner with NexaQuare as a silent technical partner.';
         $out[] = '- [Customers](' . SeoService::absoluteUrl('/customers') . '): Case highlights and brands powered by NexaQuare.';

@@ -1,82 +1,53 @@
 <?php
 $bannerEyebrow = 'Our Digital Products';
-$bannerCtaLabel = 'Request a Free Demo';
+$bannerTitle = 'Digital Products Built by NexaQuare';
+$bannerSubtitle = 'Scalable, cloud-native platforms engineered for institutions, agencies, and growing enterprises.';
+$bannerCtaLabel = 'Request a Demo';
 $bannerCtaUrl = '#hrq';
 require COMPONENTS_PATH . '/page-banner.php';
-$features = json_decode((string) ($product['features_json'] ?? '{}'), true) ?: [];
 ?>
 
 <section class="section">
-  <div class="container hero-grid">
-    <div>
-      <h2>Is Administrative Chaos Holding Your School Back?</h2>
-      <p>Paper attendance logs, scattered fee receipts, and disconnected communication channels are things of the past.</p>
-      <p><strong>Meet <?= e($product['name'] ?? 'EduQuare') ?>.</strong> <?= e($product['description'] ?? '') ?></p>
-    </div>
-    <div>
-      <img src="<?= e(url($product['image'] ?? 'assets/images/eduquare-1024x559.png')) ?>" alt="<?= e($product['name'] ?? 'EduQuare') ?>" loading="lazy" style="border-radius:12px; box-shadow:var(--shadow-md);">
-    </div>
-  </div>
-</section>
-
-<section class="section section-soft">
   <div class="container">
     <div class="section-header">
-      <span class="eyebrow">Key Features</span>
-      <h2>A 360° Solution for Every Stakeholder</h2>
+      <span class="eyebrow">Product Suite</span>
+      <h2>Explore Our Flagship Platforms</h2>
+      <p>Each NexaQuare product is built for reliability, speed, and seamless onboarding.</p>
     </div>
-    <div class="grid-3">
-      <?php
-      $groups = [
-          'administrators' => '🏛️ For Administrators',
-          'teachers' => '👩‍🏫 For Teachers',
-          'parents' => '👨‍👩‍👧 For Parents & Students',
-      ];
-      foreach ($groups as $key => $heading):
-          $items = $features[$key] ?? [];
-      ?>
-        <article class="card">
-          <h3><?= e($heading) ?></h3>
-          <ul class="check-list" style="margin-top:14px;">
-            <?php foreach ($items as $row): ?>
-              <li><strong><?= e($row[0] ?? '') ?>:</strong> <?= e($row[1] ?? '') ?></li>
-            <?php endforeach; ?>
-          </ul>
+
+    <div class="grid-2" style="align-items:stretch;">
+      <?php foreach ($products as $prod): ?>
+        <?php
+          $slug = (string) ($prod['slug'] ?? '');
+          $detailUrl = url('/products/' . $slug);
+          $extUrl = ($slug === 'eduquare') ? 'https://eduquare.com/' : '';
+          $img = !empty($prod['image']) ? (string) $prod['image'] : 'assets/images/eduquare-1024x559.webp';
+        ?>
+        <article class="card" style="display:flex; flex-direction:column;">
+          <a href="<?= e($detailUrl) ?>" style="display:block; margin:-24px -24px 18px; overflow:hidden; border-radius:14px 14px 0 0; border-bottom:1px solid var(--border);">
+            <img src="<?= e(url($img)) ?>" alt="<?= e($prod['name'] ?? 'Product') ?>" loading="lazy" style="width:100%; height:230px; object-fit:cover; display:block;">
+          </a>
+          <span class="badge" style="align-self:flex-start; margin-bottom:10px;"><?= e($prod['tagline'] ?? 'SaaS Platform') ?></span>
+          <h3 style="margin-bottom:8px;"><?= e($prod['name'] ?? 'Product') ?></h3>
+          <p style="color:var(--muted); flex:1;"><?= e($prod['description'] ?? '') ?></p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+            <a class="btn btn-primary btn-sm" href="<?= e($detailUrl) ?>">Explore <?= e($prod['name'] ?? 'Product') ?> →</a>
+            <?php if ($extUrl !== ''): ?>
+              <a class="btn btn-outline btn-sm" href="<?= e($extUrl) ?>" target="_blank" rel="noopener noreferrer">Visit eduquare.com ↗</a>
+            <?php endif; ?>
+          </div>
         </article>
       <?php endforeach; ?>
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <span class="eyebrow">WHY CHOOSE EDUQUARE?</span>
-      <h2>Built for Security, Speed &amp; Reliability</h2>
-    </div>
-    <div class="grid-3">
-      <article class="card"><h4>🔒 Bank-Grade Security</h4><p>Your data is encrypted and stored on secure cloud servers with daily backups.</p></article>
-      <article class="card"><h4>🚀 99.9% Uptime</h4><p>Reliable access whenever you need it.</p></article>
-      <article class="card"><h4>📱 Mobile-First Design</h4><p>Fully functional Android &amp; iOS apps for staff and parents.</p></article>
-      <article class="card"><h4>📊 Analytics Dashboard</h4><p>Data-driven insights to improve school performance and financial health.</p></article>
-      <article class="card"><h4>📞 24/7 Support</h4><p>Dedicated account manager and technical support team.</p></article>
-    </div>
-  </div>
-</section>
-
-<section class="section section-light">
-  <div class="container">
-    <div class="section-header">
-      <h2>Right Plan for Your School</h2>
-      <p>Choose a plan that fits your institution’s size. All plans include free onboarding and training.</p>
-    </div>
-    <div class="grid-3">
-      <?php
-      $planCta = 'Buy Now';
-      foreach ($plans as $plan) {
-          require COMPONENTS_PATH . '/pricing-card.php';
-      }
-      ?>
+      <article class="card" style="display:flex; flex-direction:column; justify-content:center; background:var(--bg-soft); border-style:dashed;">
+        <span class="eyebrow">Custom &amp; White-Label</span>
+        <h3>Build Your Own SaaS Product with NexaQuare</h3>
+        <p style="color:var(--muted);">Need a custom multi-tenant platform, ERP, or white-label digital product under your own brand? Our engineering team builds and scales it silently behind you.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+          <a class="btn btn-primary btn-sm" href="#hrq">Request a Quote</a>
+          <a class="btn btn-outline btn-sm" href="<?= e(url('/services')) ?>">View Services</a>
+        </div>
+      </article>
     </div>
   </div>
 </section>

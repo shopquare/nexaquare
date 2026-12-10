@@ -69,7 +69,8 @@ function run_seed(PDO $pdo): void
             $insNav->execute([null, 'header', 'Home', '/', 1]);
             $insNav->execute([null, 'header', 'Products', '/products', 2]);
             $prodId = (int) $pdo->lastInsertId();
-            $insNav->execute([$prodId, 'header', 'EduQuare', '/products', 1]);
+            $insNav->execute([$prodId, 'header', 'EduQuare', '/products/eduquare', 1]);
+            $insNav->execute([$prodId, 'header', 'SecureGate', '/products/securegate', 2]);
             $insNav->execute([null, 'header', 'Services', '/services', 3]);
             $insNav->execute([null, 'header', 'Why Us', '/why-us', 4]);
             $insNav->execute([null, 'header', 'Customers', '/customers', 5]);
@@ -171,6 +172,35 @@ function run_seed(PDO $pdo): void
             'Built by NexaQuare, EduQuare is a cloud-based ERP solution that centralizes every aspect of your institution—from admissions to alumni management.',
             'assets/images/eduquare-1024x559.png',
             $eduFeatures,
+        ]);
+
+        $sgFeatures = json_encode([
+            'society_admins' => [
+                ['Automated Billing & Collections', 'Single and bulk flat invoice generation with CSV ledger export.'],
+                ['Multi-Gate & Staff Control', 'Provision guard accounts, manage multiple gates, and track shift handovers.'],
+                ['Resident Onboarding', 'Review pending registrations and maintain verified flat occupant directories.'],
+                ['Governance & Facilities', 'Manage clubhouse bookings, polls, notices, complaints, and audit logs.'],
+            ],
+            'guards' => [
+                ['Gatekeeper Terminal', 'Fast visitor logging with Swiggy, Zomato, Amazon, Blinkit, Cab, and Guest tags.'],
+                ['Real-Time Decision Popups', 'Instant audio chime feedback on resident approval or denial without page reloads.'],
+                ['Emergency SOS Response', 'Audio siren alerts with 1-tap resident calling and multi-stage incident workflow.'],
+                ['Vehicle & Handover Logs', 'Track vehicle entry/exit and structured guard shift handovers.'],
+            ],
+            'residents' => [
+                ['1-Tap Gate Call Approvals', 'Loud incoming gate calls that wake the Android app over the lock screen.'],
+                ['48-Hour Guest Gate Passes', '6-digit passcodes with automatic expiry and 1-tap WhatsApp sharing.'],
+                ['Domestic Help Directory', 'Track verified maids, drivers, and cooks with real-time gate status.'],
+                ['Community & Marketplace', 'Intra-society classifieds, lost & found, polls, events, and society handbook.'],
+            ],
+        ]);
+        $stmtProd->execute([
+            'SecureGate',
+            'securegate',
+            'Residential Society & Gate Security Management System',
+            'Built by NexaQuare, SecureGate is an enterprise-grade, multi-tenant residential gated community and security terminal platform with Web Push PWA and a native Android App.',
+            'assets/images/securegate.png',
+            $sgFeatures,
         ]);
         $eduId = (int) $pdo->query("SELECT id FROM products WHERE slug = 'eduquare'")->fetchColumn();
 

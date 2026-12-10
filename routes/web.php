@@ -22,6 +22,7 @@ return static function (Router $router): void {
     $router->get('/products', [PageController::class, 'products']);
     $router->get('/our-digital-products', [PageController::class, 'products']);
     $router->get('/our-digital-products.html', [PageController::class, 'products']);
+    $router->get('/products/{slug}', [PageController::class, 'productDetail']);
 
     $router->get('/services', [PageController::class, 'services']);
     $router->get('/services.html', [PageController::class, 'services']);

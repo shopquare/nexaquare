@@ -156,17 +156,17 @@ final class ApiController extends Controller
         $results = [];
 
         $services = (new ServiceModel())->active();
-        $product = (new ProductModel())->bySlug('eduquare');
+        $products = (new ProductModel())->active();
         $posts = (new BlogPostModel())->published();
         $faqs = (new FaqModel())->active();
 
         if ($needle === '') {
-            if ($product) {
+            foreach ($products as $prod) {
                 $results[] = [
                     'type' => 'Product',
-                    'title' => (string) ($product['name'] ?? 'EduQuare'),
-                    'subtitle' => trim(strip_tags((string) ($product['summary'] ?? 'All-in-One School Management System'))),
-                    'url' => url('/products'),
+                    'title' => (string) ($prod['name'] ?? 'Product'),
+                    'subtitle' => trim(strip_tags((string) ($prod['tagline'] ?? $prod['description'] ?? ''))),
+                    'url' => url('/products/' . ($prod['slug'] ?? '')),
                 ];
             }
             foreach (array_slice($services, 0, 4) as $svc) {
@@ -193,14 +193,14 @@ final class ApiController extends Controller
             return;
         }
 
-        if ($product) {
-            $prodHay = mb_strtolower(($product['name'] ?? '') . ' ' . ($product['summary'] ?? '') . ' ' . ($product['description'] ?? '') . ' school erp management system');
+        foreach ($products as $prod) {
+            $prodHay = mb_strtolower(($prod['name'] ?? '') . ' ' . ($prod['tagline'] ?? '') . ' ' . ($prod['description'] ?? '') . ' school erp society gate security');
             if (str_contains($prodHay, $needle)) {
                 $results[] = [
                     'type' => 'Product',
-                    'title' => (string) ($product['name'] ?? 'EduQuare'),
-                    'subtitle' => trim(strip_tags((string) ($product['summary'] ?? 'All-in-One School Management System'))),
-                    'url' => url('/products'),
+                    'title' => (string) ($prod['name'] ?? 'Product'),
+                    'subtitle' => trim(strip_tags((string) ($prod['tagline'] ?? $prod['description'] ?? ''))),
+                    'url' => url('/products/' . ($prod['slug'] ?? '')),
                 ];
             }
         }
