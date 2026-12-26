@@ -17,6 +17,7 @@
       <a class="btn btn-outline btn-sm" href="<?= e(url('/sitemap.xml')) ?>" target="_blank" rel="noopener">sitemap.xml ↗</a>
       <a class="btn btn-outline btn-sm" href="<?= e(url('/llms.txt')) ?>" target="_blank" rel="noopener">llms.txt ↗</a>
       <a class="btn btn-outline btn-sm" href="<?= e(url('/llms-full.txt')) ?>" target="_blank" rel="noopener">llms-full.txt ↗</a>
+      <a class="btn btn-outline btn-sm" href="<?= e(url('/ads.txt')) ?>" target="_blank" rel="noopener">ads.txt ↗</a>
     </div>
   </div>
 </div>
@@ -87,6 +88,13 @@
         <input id="seo-bing-verif" class="form-control" type="text" name="seo[seo_bing_verification]"
                placeholder="msvalidate.01 token"
                value="<?= e($seoSettings['seo_bing_verification'] ?? '') ?>">
+      </div>
+
+      <div class="form-group">
+        <label for="seo-ads-txt">ads.txt Content (Authorized Digital Sellers)</label>
+        <textarea id="seo-ads-txt" class="form-control" name="seo[seo_ads_txt]" rows="3" style="font-family:monospace; font-size:13px;"
+                  placeholder="google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0"><?= e($seoSettings['seo_ads_txt'] ?? '') ?></textarea>
+        <small style="color:var(--muted);">Served dynamically at <code>/ads.txt</code>.</small>
       </div>
 
       <button class="btn btn-primary" type="submit">Save Global SEO Settings</button>

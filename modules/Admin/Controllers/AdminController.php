@@ -488,6 +488,7 @@ final class AdminController extends Controller
             'seo_organization_knows_about' => 'textarea',
             'seo_google_verification' => 'text',
             'seo_bing_verification' => 'text',
+            'seo_ads_txt' => 'textarea',
         ];
 
         $model = new SettingModel();

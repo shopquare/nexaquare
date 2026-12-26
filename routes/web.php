@@ -14,6 +14,7 @@ return static function (Router $router): void {
     $router->get('/sitemap.xml', [SeoController::class, 'sitemap']);
     $router->get('/llms.txt', [SeoController::class, 'llmsTxt']);
     $router->get('/llms-full.txt', [SeoController::class, 'llmsFullTxt']);
+    $router->get('/ads.txt', [SeoController::class, 'adsTxt']);
 
     // Public Website Routes (clean URLs + backward-compatible .html aliases)
     $router->get('/', [PageController::class, 'home']);

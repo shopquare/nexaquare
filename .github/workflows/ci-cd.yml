@@ -92,22 +92,23 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
           set ftp:ssl-allow yes
+          set ftp:ssl-protect-data yes
           set ssl:verify-certificate no
           set ftp:passive-mode yes
+          set xfer:use-temp-file no
           set net:max-retries 5
           set net:reconnect-interval-base 3
           set net:timeout 30
-          mirror --reverse --verbose --parallel=2 --only-newer \
-            --exclude-glob .git* \
-            --exclude-glob .github* \
-            --exclude-glob .env* \
-            --exclude-glob tests/ \
-            --exclude-glob docs/ \
-            --exclude-glob "log/*.log" \
-            --exclude-glob "storage/logs/*.log" \
-            --exclude-glob "storage/cache/*.json" \
-            --exclude-glob "society_app/" \
-            --exclude-glob "society_app/**" \
+          mirror --reverse --verbose --no-perms --parallel=2 --only-newer \
+            --exclude ^\.git/ \
+            --exclude ^\.github/ \
+            --exclude ^\.env \
+            --exclude ^tests/ \
+            --exclude ^docs/ \
+            --exclude ^log/.*\.log$ \
+            --exclude ^storage/logs/.*\.log$ \
+            --exclude ^storage/cache/.*\.json$ \
+            --exclude ^society_app/ \
             . "$FTP_SERVER_DIR"
           bye
           EOF

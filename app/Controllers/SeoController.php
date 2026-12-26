@@ -293,4 +293,24 @@ final class SeoController extends Controller
 
         echo implode("\n", $out) . "\n";
     }
+
+    public function adsTxt(): void
+    {
+        Response::sendSecurityHeaders();
+        header('Content-Type: text/plain; charset=utf-8');
+
+        $content = '';
+        try {
+            $site = SiteService::sharedData();
+            $content = trim((string) ($site['settings']['seo_ads_txt'] ?? ''));
+        } catch (\Throwable $e) {
+            $content = '';
+        }
+
+        if ($content === '') {
+            $content = "# NexaQuare ads.txt\n# Add your authorized digital seller lines in Admin -> SEO & AI SEO (e.g. google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0)";
+        }
+
+        echo $content . "\n";
+    }
 }
