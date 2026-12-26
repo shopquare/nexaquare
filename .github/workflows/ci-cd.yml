@@ -174,5 +174,5 @@ jobs:
 
           echo "bye" >> "$SCRIPT_FILE"
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" -f "$SCRIPT_FILE"
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" < "$SCRIPT_FILE"
           rm -f "$SCRIPT_FILE"

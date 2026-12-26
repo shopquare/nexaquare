@@ -48,6 +48,22 @@ final class SiteService
                 }
             }
 
+            // Keep Products dropdown dynamically synced with all active products
+            $activeProducts = $pdo->query('SELECT name, slug FROM products WHERE is_active = 1 ORDER BY id ASC')->fetchAll();
+            if ($activeProducts !== []) {
+                foreach ($headerNav as $pid => $navItem) {
+                    if (($navItem['url'] ?? '') === '/products' || strtolower((string) ($navItem['label'] ?? '')) === 'products') {
+                        $headerNav[$pid]['children'] = array_map(static function (array $prod): array {
+                            return [
+                                'label' => (string) $prod['name'],
+                                'url' => '/products/' . (string) $prod['slug'],
+                            ];
+                        }, $activeProducts);
+                        break;
+                    }
+                }
+            }
+
             $modRows = $pdo->query('SELECT slug, is_active FROM modules')->fetchAll();
             $activeModules = [];
             foreach ($modRows as $m) {
