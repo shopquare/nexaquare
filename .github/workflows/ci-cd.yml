@@ -5,6 +5,13 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      full_sync:
+        description: 'Run full mirror sync instead of changed-files-only deploy'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   ci:
@@ -60,12 +67,14 @@ jobs:
   deploy:
     name: Deploy to Shared Hosting (FTPS)
     needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Check deployment secrets
         id: check_secrets
@@ -88,9 +97,15 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || './' }}
+          FULL_SYNC: ${{ github.event_name == 'workflow_dispatch' && inputs.full_sync == true }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
+          REMOTE_ROOT="${FTP_SERVER_DIR%/}"
+          [ -z "$REMOTE_ROOT" ] && REMOTE_ROOT="."
+
+          if [ "$FULL_SYNC" = "true" ] || ! git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            echo "Running full mirror sync..."
+            sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+            lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<EOF
           set ftp:ssl-allow yes
           set ftp:ssl-protect-data yes
           set ssl:verify-certificate no
@@ -109,6 +124,55 @@ jobs:
             --exclude ^storage/logs/.*\.log$ \
             --exclude ^storage/cache/.*\.json$ \
             --exclude ^society_app/ \
-            . "$FTP_SERVER_DIR"
+            . "$REMOTE_ROOT"
           bye
           EOF
+            exit 0
+          fi
+
+          SCRIPT_FILE=$(mktemp)
+          cat > "$SCRIPT_FILE" <<EOF
+          set ftp:ssl-allow yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate no
+          set ftp:passive-mode yes
+          set xfer:use-temp-file no
+          set net:max-retries 5
+          set net:reconnect-interval-base 3
+          set net:timeout 30
+          EOF
+
+          CHANGED_COUNT=0
+          while IFS=$'\t' read -r STATUS FILE_PATH; do
+            [ -z "$FILE_PATH" ] && continue
+            case "$FILE_PATH" in
+              .git*|.github*|.env*|tests/*|docs/*|log/*|storage/*|society_app/*)
+                continue
+                ;;
+            esac
+
+            REMOTE_PATH="$REMOTE_ROOT/$FILE_PATH"
+            REMOTE_DIR=$(dirname "$REMOTE_PATH")
+
+            if [ "$STATUS" = "D" ]; then
+              echo "rm -f \"$REMOTE_PATH\"" >> "$SCRIPT_FILE"
+              echo "Queue DELETE: $FILE_PATH"
+              CHANGED_COUNT=$((CHANGED_COUNT + 1))
+            elif [ -f "$FILE_PATH" ]; then
+              echo "mkdir -f -p \"$REMOTE_DIR\"" >> "$SCRIPT_FILE"
+              echo "put \"$FILE_PATH\" -o \"$REMOTE_PATH\"" >> "$SCRIPT_FILE"
+              echo "Queue UPLOAD: $FILE_PATH"
+              CHANGED_COUNT=$((CHANGED_COUNT + 1))
+            fi
+          done < <(git diff --name-status --no-renames HEAD~1 HEAD)
+
+          if [ "$CHANGED_COUNT" -eq 0 ]; then
+            echo "No deployable application files changed; skipping FTPS transfer."
+            rm -f "$SCRIPT_FILE"
+            exit 0
+          fi
+
+          echo "bye" >> "$SCRIPT_FILE"
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" -f "$SCRIPT_FILE"
+          rm -f "$SCRIPT_FILE"
