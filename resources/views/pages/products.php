@@ -219,6 +219,6 @@
 </section>
 
 <?php
-$nlSectionClass = 'section-soft';
+$nlSectionClass = 'newsletter-section';
 require COMPONENTS_PATH . '/newsletter.php';
 ?>
