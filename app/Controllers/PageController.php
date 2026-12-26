@@ -70,7 +70,16 @@ final class PageController extends Controller
             return;
         }
         $plans = ($slug === 'eduquare') ? (new PricingPlanModel())->byType('product') : [];
-        $externalUrl = ($slug === 'eduquare') ? 'https://eduquare.com/' : '';
+        $externalUrl = match ($slug) {
+            'eduquare' => 'https://eduquare.com/',
+            'securegate' => 'https://society.nexaquare.com/download',
+            default => '',
+        };
+        $externalLabel = match ($slug) {
+            'eduquare' => 'Visit eduquare.com ↗',
+            'securegate' => 'Download App ↗',
+            default => '',
+        };
 
         $schemas = [
             SeoService::breadcrumbSchema([
@@ -90,6 +99,7 @@ final class PageController extends Controller
             'product' => $product,
             'plans' => $plans,
             'externalUrl' => $externalUrl,
+            'externalLabel' => $externalLabel,
         ]);
     }
 

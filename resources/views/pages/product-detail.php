@@ -24,7 +24,7 @@ $isSecureGate = ($product['slug'] ?? '') === 'securegate';
       <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px;">
         <a class="btn btn-primary" href="#hrq">Request a Free Demo</a>
         <?php if (!empty($externalUrl)): ?>
-          <a class="btn btn-outline" href="<?= e($externalUrl) ?>" target="_blank" rel="noopener noreferrer">Visit eduquare.com ↗</a>
+          <a class="btn btn-outline" href="<?= e($externalUrl) ?>" target="_blank" rel="noopener noreferrer"><?= e($externalLabel ?? 'Learn More ↗') ?></a>
         <?php endif; ?>
       </div>
     </div>
