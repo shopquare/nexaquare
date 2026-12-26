@@ -97,7 +97,7 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || './' }}
-          FULL_SYNC: ${{ github.event_name == 'workflow_dispatch' && inputs.full_sync == true }}
+          FULL_SYNC: ${{ (github.event_name == 'workflow_dispatch' && inputs.full_sync == true) || contains(github.event.head_commit.message, '[full-sync]') }}
         run: |
           REMOTE_ROOT="${FTP_SERVER_DIR%/}"
           [ -z "$REMOTE_ROOT" ] && REMOTE_ROOT="."
