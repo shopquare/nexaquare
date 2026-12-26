@@ -73,22 +73,25 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header">
+<section class="section products-section">
+  <div class="container products-section__container">
+    <div class="section-header products-section__header">
       <span class="eyebrow">FLAGSHIP PLATFORMS</span>
       <h2>Purpose-Built Software Under the NexaQuare Umbrella</h2>
       <p>Every platform is cloud-native, security-hardened, and backed by dedicated onboarding and support.</p>
     </div>
 
-    <div class="product-showcase-list">
+    <div class="products-list">
       <?php foreach ($products as $index => $prod): ?>
         <?php
           $slug = (string) ($prod['slug'] ?? '');
           $name = (string) ($prod['name'] ?? 'Product');
           $detailUrl = url('/products/' . $slug);
           $extUrl = ($slug === 'eduquare') ? 'https://eduquare.com/' : '';
-          $img = !empty($prod['image']) ? (string) $prod['image'] : 'assets/images/eduquare-1024x559.webp';
+          $img = !empty($prod['image']) ? (string) $prod['image'] : 'assets/images/eduquare-logo-transparent.png';
+          if ($slug === 'eduquare' && ($img === 'assets/images/eduquare-1024x559.png' || $img === 'assets/images/eduquare-1024x559.webp')) {
+              $img = 'assets/images/eduquare-logo-transparent.png';
+          }
           $isReverse = ($index % 2) === 1;
 
           $featuresDecoded = json_decode((string) ($prod['features_json'] ?? '{}'), true);
@@ -115,33 +118,33 @@
               default => 'Cloud SaaS Platform',
           };
         ?>
-        <article class="product-showcase-card <?= $isReverse ? 'is-reverse' : '' ?>">
-          <a class="product-visual-stage" href="<?= e($detailUrl) ?>" aria-label="Explore <?= e($name) ?>">
+        <article class="product-card <?= $isReverse ? 'product-card--reverse' : '' ?>">
+          <a class="product-card__media" href="<?= e($detailUrl) ?>" aria-label="Explore <?= e($name) ?>">
             <img src="<?= e(url($img)) ?>" alt="<?= e($name) ?> platform preview" loading="lazy">
           </a>
 
-          <div class="product-showcase-body">
-            <div class="product-meta-row">
-              <span class="badge"><?= e($sectorLabel) ?></span>
+          <div class="product-card__content">
+            <div class="product-card__meta">
+              <span class="badge product-card__badge"><?= e($sectorLabel) ?></span>
               <span class="product-status-dot">Live &amp; Ready</span>
             </div>
-            <h3><?= e($name) ?></h3>
-            <p class="product-tagline"><?= e($prod['tagline'] ?? '') ?></p>
-            <p class="product-desc"><?= e($prod['description'] ?? '') ?></p>
+            <h3 class="product-card__title"><?= e($name) ?></h3>
+            <p class="product-card__tagline"><?= e($prod['tagline'] ?? '') ?></p>
+            <p class="product-card__desc"><?= e($prod['description'] ?? '') ?></p>
 
             <?php if ($highlights !== []): ?>
-              <ul class="product-highlights">
+              <ul class="product-card__features">
                 <?php foreach ($highlights as $hl): ?>
                   <li><?= e($hl) ?></li>
                 <?php endforeach; ?>
               </ul>
             <?php endif; ?>
 
-            <div class="product-actions">
-              <a class="btn btn-primary" href="<?= e($detailUrl) ?>">Explore <?= e($name) ?> →</a>
-              <a class="btn btn-outline" href="#hrq" data-open-quote>Request Demo</a>
+            <div class="product-card__actions">
+              <a class="btn btn-primary product-card__btn" href="<?= e($detailUrl) ?>">Explore <?= e($name) ?> →</a>
+              <a class="btn btn-outline product-card__btn" href="#hrq" data-open-quote>Request Demo</a>
               <?php if ($extUrl !== ''): ?>
-                <a class="btn btn-outline product-ext-btn" href="<?= e($extUrl) ?>" target="_blank" rel="noopener noreferrer">eduquare.com ↗</a>
+                <a class="btn btn-outline product-card__btn" href="<?= e($extUrl) ?>" target="_blank" rel="noopener noreferrer">eduquare.com ↗</a>
               <?php endif; ?>
             </div>
           </div>
@@ -151,7 +154,7 @@
   </div>
 </section>
 
-<section class="section section-soft">
+<section class="section section-soft products-arch-section">
   <div class="container">
     <div class="section-header">
       <span class="eyebrow">PLATFORM ARCHITECTURE</span>

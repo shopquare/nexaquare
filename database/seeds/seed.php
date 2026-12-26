@@ -170,7 +170,7 @@ function run_seed(PDO $pdo): void
             'eduquare',
             'Transform Your School’s Efficiency with EduQuare',
             'Built by NexaQuare, EduQuare is a cloud-based ERP solution that centralizes every aspect of your institution—from admissions to alumni management.',
-            'assets/images/eduquare-1024x559.png',
+            'assets/images/eduquare-logo-transparent.png',
             $eduFeatures,
         ]);
 
