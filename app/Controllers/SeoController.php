@@ -308,7 +308,7 @@ final class SeoController extends Controller
         }
 
         if ($content === '') {
-            $content = "# NexaQuare ads.txt\n# Add your authorized digital seller lines in Admin -> SEO & AI SEO (e.g. google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0)";
+            $content = 'google.com, pub-6326713976005779, DIRECT, f08c47fec0942fa0';
         }
 
         echo $content . "\n";
