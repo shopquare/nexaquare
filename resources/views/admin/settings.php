@@ -13,6 +13,9 @@
           <label for="<?= e($sid) ?>"><?= e(ucwords(str_replace('_', ' ', $row['setting_key']))) ?></label>
           <?php if ($row['setting_type'] === 'textarea'): ?>
             <textarea id="<?= e($sid) ?>" class="form-control" name="settings[<?= e($row['setting_key']) ?>]" rows="3"><?= e($row['setting_value']) ?></textarea>
+            <?php if ($row['setting_key'] === 'contact_address'): ?>
+              <small style="color:var(--muted);">Enter one address per line to display multiple office locations.</small>
+            <?php endif; ?>
           <?php else: ?>
             <input id="<?= e($sid) ?>" class="form-control" type="text" name="settings[<?= e($row['setting_key']) ?>]" value="<?= e($row['setting_value']) ?>">
           <?php endif; ?>

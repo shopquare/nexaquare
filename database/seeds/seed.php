@@ -35,7 +35,7 @@ function run_seed(PDO $pdo): void
             ['contact_email', 'hey@nexaquare.com', 'contact', 'email'],
             ['careers_email', 'careers@nexaquare.com', 'contact', 'email'],
             ['contact_phone', '+91 8840844737', 'contact', 'text'],
-            ['contact_address', 'Goplapur, New Shivpuri Colony, Gorakhpur, Uttar Pradesh', 'contact', 'text'],
+            ['contact_address', 'Goplapur, New Shivpuri Colony, Gorakhpur, Uttar Pradesh', 'contact', 'textarea'],
             ['hero_title', 'Modern IT & Tech Service Solution', 'home', 'text'],
             ['hero_subtitle', 'We design and deliver reliable, scalable IT solutions that empower your brand to shine. From product development to infrastructure, our white-label technology adapts to your goals—elegant, efficient, and built to stay unseen. Behind every successful brand is a silent force driving innovation. That’s us.', 'home', 'textarea'],
             ['stat_satisfaction', '70', 'stats', 'number'],

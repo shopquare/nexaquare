@@ -31,7 +31,18 @@
 
       <div class="card section-soft">
         <h3>Get In Touch</h3>
-        <p><strong>Address:</strong><br><?= e($settings['contact_address'] ?? '') ?></p>
+        <?php
+        $addresses = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($settings['contact_address'] ?? '')) ?: [])));
+        ?>
+        <p><strong><?= count($addresses) > 1 ? 'Addresses:' : 'Address:' ?></strong><br>
+          <?php foreach ($addresses as $idx => $addr): ?>
+            <?php if (count($addresses) > 1): ?>
+              <strong>Office <?= $idx + 1 ?>:</strong> <?= e($addr) ?><br>
+            <?php else: ?>
+              <?= e($addr) ?>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </p>
         <?php $email = $settings['contact_email'] ?? 'hey@nexaquare.com'; ?>
         <?php $phone = $settings['contact_phone'] ?? '+91 8840844737'; ?>
         <?php $careers = $settings['careers_email'] ?? 'careers@nexaquare.com'; ?>
