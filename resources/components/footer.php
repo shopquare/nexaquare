@@ -3,7 +3,8 @@ $siteName = $settings['site_name'] ?? 'NexaQuare';
 $tagline = $settings['site_tagline'] ?? 'Silent Partner. Smart Solutions.';
 $email = $settings['contact_email'] ?? 'hey@nexaquare.com';
 $phone = $settings['contact_phone'] ?? '+91 8840844737';
-$address = $settings['contact_address'] ?? '';
+$addressRaw = $settings['contact_address'] ?? '';
+$addresses = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $addressRaw) ?: [])));
 $copyright = $settings['footer_copyright'] ?? 'Copyright © 2026 NexaQuare | Powered by NexaQuare';
 
 $quickAll = array_values($footerQuick ?? []);
@@ -18,8 +19,11 @@ $quickCol2 = array_slice($quickAll, $quickMid);
         <h4><?= e($siteName) ?> – <?= e($tagline) ?></h4>
         <p>Empowering businesses through IT, automation, and digital innovation.</p>
         <p><strong>Get In Touch</strong></p>
-        <p class="footer-contact"><?= e($address) ?><br>
-        <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a><br>
+        <p class="footer-contact">
+          <?php foreach ($addresses as $addr): ?>
+            <?= e($addr) ?><br>
+          <?php endforeach; ?>
+          <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a><br>
         <a href="tel:<?= e(preg_replace('/\s+/', '', $phone)) ?>"><?= e($phone) ?></a></p>
       </div>
 
